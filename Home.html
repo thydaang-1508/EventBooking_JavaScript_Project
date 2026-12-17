@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bookvent — Discover Amazing Events in Cambodia</title>
+
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <!-- Load Lucide Icons for crisp UI icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* =========================================
+       1. COLOR VARIABLES & GLOBAL RESET
+       ========================================= */
+        :root {
+            --indigo: #37319f;
+            --orange: #f9a31a;
+            --orange-dark: #e8930c;
+            --ink: #14143a;
+            --muted: #5b6078;
+            --line: #e5e7ee;
+            --navy-hero: #162340;
+            --page-bg: #f6f8fc;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: var(--ink);
+            background-color: var(--page-bg);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* =========================================
+       2. USER HEADER STYLES (EXACT)
+       ========================================= */
+        .site-header * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        .site-header {
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: var(--ink);
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--indigo);
+            letter-spacing: -0.01em;
+        }
+
+        .brand-tag {
+            font-size: 9.5px;
+            letter-spacing: 0.22em;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav a {
+            position: relative;
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 16px;
+            font-weight: 500;
+            padding: 6px 0;
+        }
+
+        .nav a:hover {
+            color: var(--indigo);
+        }
+
+        .nav a.active {
+            font-weight: 600;
+        }
+
+        .nav a.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -2px;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--orange);
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .lang {
+            font: inherit;
+            font-size: 14px;
+            color: var(--muted);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+        .lang:hover {
+            border-color: var(--indigo);
+            color: var(--indigo);
+        }
+
+        .login {
+            color: var(--ink);
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+        }
+
+        .login:hover {
+            color: var(--indigo);
+        }
+
+        .signup {
+            background: var(--orange);
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 16px;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: background .15s;
+        }
+
+        .signup:hover {
+            background: var(--orange-dark);
+        }
+
+        .menu-btn {
+            display: none;
+            background: none;
+            border: 0;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--ink);
+        }
+
+        .site-header a:focus-visible,
+        .site-header button:focus-visible {
+            outline: 3px solid var(--indigo);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 960px) {
+            .header-inner {
+                padding: 12px 20px;
+                flex-wrap: wrap;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .nav,
+            .actions {
+                display: none;
+                width: 100%;
+            }
+
+            .site-header.open .nav {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                order: 3;
+            }
+
+            .site-header.open .nav a {
+                padding: 12px 0;
+            }
+
+            .site-header.open .nav a.active::after {
+                bottom: 6px;
+                right: auto;
+                width: 40px;
+            }
+
+            .site-header.open .actions {
+                display: flex;
+                order: 4;
+                padding: 8px 0 12px;
+            }
+        }
+
+        /* =========================================
+       3. HERO SECTION (#162340)
+       ========================================= */
+        .hero {
+            background:
+                radial-gradient(circle at 85% 20%, rgba(55, 49, 159, 0.45), transparent 50%),
+                var(--navy-hero);
+            color: #ffffff;
+            padding: 48px 0 56px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .hero-kicker {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--orange);
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            font-size: clamp(34px, 4.5vw, 52px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin: 0 0 16px;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: #cbd3ea;
+            max-width: 600px;
+            margin: 0 0 28px;
+        }
+
+        .search-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 14px 30px rgba(8, 15, 38, 0.3);
+        }
+
+        .search-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+            padding: 6px 10px;
+        }
+
+        .search-field input,
+        .search-field select {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--ink);
+            outline: none;
+        }
+
+        .search-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--line);
+            flex-shrink: 0;
+        }
+
+        .search-btn {
+            background: var(--orange);
+            color: var(--ink);
+            border: 0;
+            border-radius: 11px;
+            padding: 11px 22px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .search-btn:hover {
+            background: var(--orange-dark);
+        }
+
+        .quick-row {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .quick-picks {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-label {
+            color: #b4bfd9;
+        }
+
+        .quick-pill {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .quick-pill:hover,
+        .quick-pill.active {
+            background: var(--orange);
+            color: var(--ink);
+            border-color: var(--orange);
+        }
+
+        .explore-link {
+            color: var(--orange);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .explore-link:hover {
+            text-decoration: underline;
+        }
+
+        .hero-photo-card {
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 20px 40px rgba(8, 15, 38, 0.4);
+            aspect-ratio: 16 / 11;
+            background: #0f1c3f;
+        }
+
+        .hero-photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* =========================================
+       4. PAGE SECTIONS & HEADINGS
+       ========================================= */
+        .section {
+            padding: 52px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .section-white {
+            background: #ffffff;
+        }
+
+        .section-soft {
+            background: var(--page-bg);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            font-size: clamp(24px, 3vw, 30px);
+            font-weight: 800;
+            color: var(--ink);
+            margin: 0 0 4px;
+            letter-spacing: -0.015em;
+        }
+
+        .section-subtitle {
+            font-size: 15px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .section-action {
+            color: #2563eb;
+            font-size: 14.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .section-action:hover {
+            text-decoration: underline;
+        }
+
+        /* =========================================
+       5. UNIFIED ENDLESS MARQUEE ANIMATIONS
+       ========================================= */
+        .marquee-viewport {
+            overflow: hidden;
+            position: relative;
+            padding: 6px 0 10px;
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 20px;
+            width: max-content;
+            will-change: transform;
+        }
+
+        .marquee-track--left {
+            animation: marquee-scroll-left 28s linear infinite;
+        }
+
+        .marquee-track--right {
+            animation: marquee-scroll-right 28s linear infinite;
+        }
+
+        /* Pause marquee smoothly on hover or keyboard focus */
+        .marquee-viewport:hover .marquee-track,
+        .marquee-viewport:focus-within .marquee-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes marquee-scroll-left {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @keyframes marquee-scroll-right {
+            0% {
+                transform: translateX(-50%);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .marquee-track {
+                animation: none;
+                flex-wrap: wrap;
+                width: auto;
+            }
+        }
+
+        .category-card {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            flex: 0 0 280px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(20, 20, 58, 0.07);
+            border-color: #cbd5e1;
+        }
+
+        .icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #e8eefc;
+            color: #2563eb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .icon-badge svg,
+        .search-field svg,
+        .event-meta svg,
+        .photo-badge svg,
+        .heart-btn svg,
+        .btn-book svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .icon-badge svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .category-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .category-count {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* =========================================
+       6. FILTER PILLS & EVENT CARDS (3 COLUMNS)
+       ========================================= */
+        .filter-pills {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .filter-pill {
+            background: #ffffff;
+            color: var(--ink);
+            border: 1px solid #dce1ec;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--indigo);
+            color: var(--indigo);
+        }
+
+        .filter-pill.active {
+            background: var(--ink);
+            color: #ffffff;
+            border-color: var(--ink);
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .event-card {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(20, 20, 58, 0.03);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(20, 20, 58, 0.08);
+        }
+
+        .event-media {
+            position: relative;
+            height: 205px;
+            background: #1e293b;
+            overflow: hidden;
+        }
+
+        .event-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .category-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(25, 29, 58, 0.9);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .media-actions {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .photo-badge {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--ink);
+            border: 0;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .heart-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 0;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--ink);
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .heart-btn.saved {
+            color: #ef4444;
+        }
+
+        .event-body {
+            padding: 18px 20px 12px;
+        }
+
+        .organizer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            margin-bottom: 8px;
+        }
+
+        .organizer-name {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .verified-text {
+            color: #2563eb;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .event-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0 0 10px;
+            line-height: 1.3;
+        }
+
+        .event-meta {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .event-meta svg {
+            margin-top: 2px;
+            color: #64748b;
+        }
+
+        .event-footer {
+            padding: 14px 20px 18px;
+            border-top: 1px solid #eef0f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .price-label {
+            font-size: 11.5px;
+            color: #7b8199;
+        }
+
+        .price-value {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .card-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-book {
+            background: var(--orange);
+            color: var(--ink);
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-book:hover {
+            background: var(--orange-dark);
+        }
+
+        .btn-details {
+            background: #ffffff;
+            color: var(--ink);
+            border: 1px solid #dce1ec;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-details:hover {
+            background: #f8fafc;
+        }
+
+        /* =========================================
+       7. WHY CHOOSE, HOW IT WORKS, ORGANIZERS
+       ========================================= */
+        .marquee-track .info-card {
+            flex: 0 0 295px;
+        }
+
+        .info-card {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .info-card h3 {
+            font-size: 16.5px;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: var(--ink);
+        }
+
+        .info-card p {
+            font-size: 13.5px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .step-badge {
+            display: inline-block;
+            background: #fff1dc;
+            color: var(--orange);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .org-card {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+            flex: 0 0 265px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .org-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(20, 20, 58, 0.07);
+            border-color: #cbd5e1;
+        }
+
+        .org-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .org-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0;
+        }
+
+        .org-badge {
+            background: #e8eefc;
+            color: #2563eb;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .org-meta {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        /* =========================================
+       8. DARK NAVY FOOTER
+       ========================================= */
+        .site-footer {
+            background: var(--navy-hero);
+            color: #ffffff;
+            padding: 52px 0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 36px;
+        }
+
+        .footer-brand {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0 0 12px;
+        }
+
+        .footer-about {
+            font-size: 13.5px;
+            color: #c7d0e8;
+            max-width: 360px;
+            margin: 0;
+        }
+
+        .footer-heading {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #9aa8cc;
+            margin: 0 0 14px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a,
+        .footer-links button {
+            background: none;
+            border: 0;
+            padding: 0;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #e6ebf7;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover,
+        .footer-links button:hover {
+            color: var(--orange);
+        }
+
+        /* =========================================
+       9. MODALS
+       ========================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 20, 58, 0.58);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 540px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 20px 45px rgba(10, 15, 35, 0.28);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--line);
+            background: #ffffff;
+            color: var(--ink);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .gallery-switcher {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .gallery-thumb-btn {
+            border: 1px solid var(--line);
+            background: #f8fafc;
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .gallery-thumb-btn.active {
+            background: var(--indigo);
+            color: #ffffff;
+            border-color: var(--indigo);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--ink);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            border: 1px solid #d5dbe8;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--ink);
+            background: #ffffff;
+        }
+
+        .ticket-summary {
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            font-size: 13.5px;
+        }
+
+        .empty-state {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 36px 20px;
+            text-align: center;
+        }
+
+        /* =========================================
+       10. RESPONSIVE BREAKPOINTS
+       ========================================= */
+        @media (max-width: 1024px) {
+            .events-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-divider {
+                display: none;
+            }
+
+            .events-grid,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-card,
+            .marquee-track .info-card,
+            .org-card {
+                flex: 0 0 245px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. User Header Root -->
+    <div id="header-root"></div>
+
+    <!-- 2. Hero Section -->
+    <section class="hero" aria-label="Discover Amazing Events in Cambodia">
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-kicker">BOOKVENT • BOOK YOUR EVENT</div>
+                <h1 class="hero-title">Discover Amazing Events in Cambodia</h1>
+                <p class="hero-subtitle">
+                    Find workshops, conferences, technology events, and unforgettable experiences across Phnom Penh,
+                    Siem Reap, Battambang, and beyond.
+                </p>
+
+                <!-- Search Form -->
+                <form id="searchForm" class="search-box">
+                    <div class="search-field">
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <input id="searchInput" type="text" placeholder="Search event name or topic..."
+                            aria-label="Search event name or topic" />
+                    </div>
+
+                    <div class="search-divider"></div>
+
+                    <div class="search-field">
+                        <select id="categorySelect" aria-label="Select category">
+                            <option value="All">All Categories</option>
+                            <option value="Workshops">Workshops</option>
+                            <option value="Education">Education</option>
+                            <option value="Technology">Technology</option>
+                            <option value="Business">Business</option>
+                            <option value="Conferences">Conferences</option>
+                            <option value="Music">Music</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Networking">Networking</option>
+                        </select>
+                    </div>
+
+                    <div class="search-divider"></div>
+
+                    <div class="search-field">
+                        <i data-lucide="map-pin" aria-hidden="true"></i>
+                        <select id="locationSelect" aria-label="Select location">
+                            <option value="All">All Locations</option>
+                            <option value="Phnom Penh">Phnom Penh</option>
+                            <option value="Siem Reap">Siem Reap</option>
+                            <option value="Battambang">Battambang</option>
+                            <option value="Sihanoukville">Sihanoukville</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+
+                <!-- Quick Picks & Explore Events -->
+                <div class="quick-row">
+                    <div class="quick-picks">
+                        <span class="quick-label">Quick pick:</span>
+                        <button type="button" class="quick-pill" data-quick="Technology">Technology</button>
+                        <button type="button" class="quick-pill" data-quick="Workshops">Workshops</button>
+                        <button type="button" class="quick-pill" data-quick="Music">Music</button>
+                        <button type="button" class="quick-pill" data-quick="Education">Education</button>
+                    </div>
+                    <a href="#upcoming-section" id="exploreEventsLink" class="explore-link">Explore Events →</a>
+                </div>
+            </div>
+
+            <!-- Event Audience Photo on Right -->
+            <div class="hero-photo-card">
+                <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1000&q=80"
+                    alt="Audience attending an event in a dark auditorium with stage lights"
+                    onerror="this.onerror=null;this.src='https://placehold.co/900x600/162340/ffffff?text=Cambodia+Events';" />
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Popular Categories Section (Endless Left Scroll) -->
+    <section id="categories-section" class="section section-soft">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Popular Categories</h2>
+                    <p class="section-subtitle">Browse events tailored to your skills and interests</p>
+                </div>
+                <a href="#upcoming-section" id="allCategoriesLink" class="section-action">All Categories →</a>
+            </div>
+
+            <div class="marquee-viewport" aria-label="Scrolling event categories">
+                <div id="categoriesTrack" class="marquee-track marquee-track--left"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Featured Events Section -->
+    <section id="featured-section" class="section section-white">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Featured Events</h2>
+                    <p class="section-subtitle">Handpicked highlights hosted by verified organizers</p>
+                </div>
+                <a href="#upcoming-section" class="section-action">See All Events →</a>
+            </div>
+
+            <div id="featuredGrid" class="events-grid"></div>
+        </div>
+    </section>
+
+    <!-- 5. Upcoming Events Section -->
+    <section id="upcoming-section" class="section section-soft">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Upcoming Events</h2>
+                    <p class="section-subtitle">Reserve your seat early with instant QR ticket delivery</p>
+                </div>
+                <a href="#upcoming-section" id="seeAllUpcomingLink" class="section-action">See All Events →</a>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="filterPills" class="filter-pills" role="group" aria-label="Filter upcoming events by category">
+                <button type="button" class="filter-pill active" data-pill="All">All</button>
+                <button type="button" class="filter-pill" data-pill="Technology">Technology</button>
+                <button type="button" class="filter-pill" data-pill="Workshops">Workshops</button>
+                <button type="button" class="filter-pill" data-pill="Music">Music</button>
+                <button type="button" class="filter-pill" data-pill="Business">Business</button>
+                <button type="button" class="filter-pill" data-pill="Education">Education</button>
+            </div>
+
+            <div id="upcomingGrid" class="events-grid"></div>
+        </div>
+    </section>
+
+    <!-- 6. Why Choose Bookvent? Section (Endless Right Scroll) -->
+    <section id="why-section" class="section section-white">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Why Choose Bookvent?</h2>
+                    <p class="section-subtitle">Built for smooth event discovery and reliable gate entry in Cambodia</p>
+                </div>
+            </div>
+
+            <div class="marquee-viewport" aria-label="Scrolling reasons to choose Bookvent">
+                <div id="whyTrack" class="marquee-track marquee-track--right"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. How It Works Section (Endless Left Scroll) -->
+    <section id="how-section" class="section section-soft">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">How It Works</h2>
+                    <p class="section-subtitle">Four simple steps from discovery to event check-in</p>
+                </div>
+            </div>
+
+            <div class="marquee-viewport" aria-label="Scrolling steps for how Bookvent works">
+                <div id="howTrack" class="marquee-track marquee-track--left"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Trusted Organizers Section (Endless Right Scroll) -->
+    <section id="organizers-section" class="section section-white">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Trusted Organizers</h2>
+                    <p class="section-subtitle">Active communities, universities, and event hosts across Cambodia</p>
+                </div>
+            </div>
+
+            <div class="marquee-viewport" aria-label="Scrolling trusted event organizers">
+                <div id="organizersTrack" class="marquee-track marquee-track--right"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Dark Navy Footer -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <div class="footer-brand">Bookvent</div>
+                <p class="footer-about">
+                    Cambodia's trusted event booking platform connecting attendees with verified organizers across Phnom
+                    Penh, Siem Reap, Battambang, and Sihanoukville.
+                </p>
+            </div>
+
+            <div>
+                <h3 class="footer-heading">PLATFORM</h3>
+                <ul class="footer-links">
+                    <li><a href="#why-section">About Bookvent</a></li>
+                    <li><a href="#how-section">Help Center</a></li>
+                    <li><button type="button"
+                            onclick="openInfoModal('Contact Us', 'Reach our support team on Telegram (@bookvent_kh) or email support@bookvent.com.kh.')">Contact
+                            Us</button></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="footer-heading">LEGAL</h3>
+                <ul class="footer-links">
+                    <li><button type="button"
+                            onclick="openInfoModal('Privacy Policy', 'Bookvent collects only necessary booking information to issue your event ticket and verify gate entry.')">Privacy
+                            Policy</button></li>
+                    <li><button type="button"
+                            onclick="openInfoModal('Terms & Conditions', 'Tickets include a unique QR code for event check-in. Refund or rescheduling policies are set by each verified organizer.')">Terms
+                            &amp; Conditions</button></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="footer-heading">CONNECT WITH US</h3>
+                <ul class="footer-links">
+                    <li><button type="button"
+                            onclick="openInfoModal('Telegram', 'Join @bookvent_cambodia on Telegram for event updates across Cambodia.')">Telegram</button>
+                    </li>
+                    <li><button type="button"
+                            onclick="openInfoModal('Facebook', 'Follow Bookvent on Facebook for workshops, conferences, and live event highlights.')">Facebook</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================
+       10. DETAILS MODAL
+       ========================================= -->
+    <div id="detailsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+        <div class="modal-box">
+            <button type="button" class="modal-close" onclick="closeModal('detailsModal')"
+                aria-label="Close modal">×</button>
+            <img id="detailsImage" class="modal-img" src="" alt="" />
+            <div id="gallerySwitcher" class="gallery-switcher"></div>
+            <div id="detailsMeta" class="event-meta"></div>
+            <h3 id="detailsTitle" class="event-title" style="font-size: 22px;"></h3>
+            <p id="detailsDesc" class="section-subtitle" style="margin-bottom: 16px;"></p>
+            <div class="event-footer" style="padding: 14px 0 0;">
+                <div>
+                    <div class="price-label">Starting at</div>
+                    <div id="detailsPrice" class="price-value"></div>
+                </div>
+                <button type="button" id="detailsBookBtn" class="btn-book">⚡ Book Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+       11. BOOKING MODAL
+       ========================================= -->
+    <div id="bookingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+        <div class="modal-box">
+            <button type="button" class="modal-close" onclick="closeModal('bookingModal')"
+                aria-label="Close booking modal">×</button>
+            <h3 id="bookingTitle" class="event-title" style="font-size: 20px;">Book Event Ticket</h3>
+            <p id="bookingEventInfo" class="event-meta" style="margin-bottom: 16px;"></p>
+
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="attendeeName">Full Name</label>
+                    <input id="attendeeName" type="text" required placeholder="Enter your full name" />
+                </div>
+
+                <div class="form-group">
+                    <label for="attendeeEmail">Email Address</label>
+                    <input id="attendeeEmail" type="email" required placeholder="you@example.com" />
+                </div>
+
+                <div class="form-group">
+                    <label for="ticketTier">Ticket Tier</label>
+                    <select id="ticketTier">
+                        <option value="standard">Standard Pass (1.0x)</option>
+                        <option value="vip">VIP Pass (1.5x)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="ticketQty">Ticket Quantity</label>
+                    <select id="ticketQty">
+                        <option value="1">1 Ticket</option>
+                        <option value="2">2 Tickets</option>
+                        <option value="3">3 Tickets</option>
+                        <option value="4">4 Tickets</option>
+                        <option value="5">5 Tickets</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod">
+                        <option value="KHQR">KHQR</option>
+                        <option value="ABA Pay">ABA Pay</option>
+                        <option value="Cash at Venue">Cash at Venue</option>
+                    </select>
+                </div>
+
+                <div class="ticket-summary">
+                    <div><strong>Selected Tier:</strong> <span id="selectedTierText">Standard Pass</span></div>
+                    <div><strong>Unit Price:</strong> <span id="unitPriceText"></span></div>
+                    <div><strong>Total Amount:</strong> <span id="totalPriceText"></span></div>
+                </div>
+
+                <button type="submit" class="btn-book" style="width: 100%; padding: 11px;">Confirm &amp; Generate QR
+                    Ticket</button>
+            </form>
+
+            <!-- Ticket Confirmation View -->
+            <div id="ticketConfirmation" style="display: none;" class="ticket-summary">
+                <h4
+                    style="margin: 0 0 8px; font-size: 16px; color: var(--indigo); display: flex; align-items: center; gap: 6px;">
+                    <i data-lucide="qr-code" aria-hidden="true"></i>
+                    <span>Booking Confirmed — QR Ticket Ready</span>
+                </h4>
+                <p style="margin: 0 0 6px;"><strong>Ticket ID:</strong> <span id="confTicketId"></span></p>
+                <p style="margin: 0 0 6px;"><strong>Event:</strong> <span id="confEventName"></span></p>
+                <p style="margin: 0 0 6px;"><strong>Attendee:</strong> <span id="confName"></span> (<span
+                        id="confEmail"></span>)</p>
+                <p style="margin: 0 0 6px;"><strong>Tier &amp; Quantity:</strong> <span id="confQty"></span></p>
+                <p style="margin: 0 0 6px;"><strong>Payment:</strong> <span id="confPayment"></span></p>
+                <p style="margin: 0 0 12px;"><strong>Total:</strong> <span id="confTotal"></span></p>
+                <button type="button" class="btn-details" style="width: 100%;"
+                    onclick="closeModal('bookingModal')">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+       12. INFO MODAL (FOOTER LINKS)
+       ========================================= -->
+    <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+        <div class="modal-box">
+            <button type="button" class="modal-close" onclick="closeModal('infoModal')"
+                aria-label="Close info modal">×</button>
+            <h3 id="infoTitle" class="event-title"></h3>
+            <p id="infoBody" class="section-subtitle" style="margin-bottom: 18px;"></p>
+            <button type="button" class="btn-book" onclick="closeModal('infoModal')">Close</button>
+        </div>
+    </div>
+
+    <!-- =========================================
+       13. USER HEADER JAVASCRIPT (EXACT)
+       ========================================= -->
+    <script>
+        const headerConfig = {
+            brand: { name: "Bookvent", tagline: "BOOK YOUR EVENT", href: "/" },
+            links: [
+                { label: "Home", href: "/" },
+                { label: "Explore Events", href: "/events" },
+                { label: "Categories", href: "/categories" },
+                { label: "About Us", href: "/about" }
+            ],
+            language: "EN",
+            login: { label: "Log In", href: "/login" },
+            signup: { label: "Sign Up", href: "/signup" },
+            activePath: "/"
+        };
+
+        const logoSVG = `
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 4h28a3 3 0 0 1 3 3v8a5 5 0 0 0 0 10v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a5 5 0 0 0 0-10V7a3 3 0 0 1 3-3z" fill="#37319f" transform="translate(0 1) scale(1 .9)"/>
+        <path d="M12.5 13.5 20 24l7.5-10.5" fill="none" stroke="#ff9a3c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+        const menuSVG = `
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>`;
+
+        function renderHeader(cfg, mount) {
+            const links = cfg.links.map(l =>
+                `<a href="${l.href}" class="${l.href === cfg.activePath ? "active" : ""}" ${l.href === cfg.activePath ? 'aria-current="page"' : ""}>${l.label}</a>`
+            ).join("");
+
+            mount.innerHTML = `
+        <header class="site-header">
+          <div class="header-inner">
+            <a class="brand" href="${cfg.brand.href}" aria-label="${cfg.brand.name} home">
+              ${logoSVG}
+              <span class="brand-text">
+                <span class="brand-name">${cfg.brand.name}</span>
+                <span class="brand-tag">${cfg.brand.tagline}</span>
+              </span>
+            </a>
+            <nav class="nav" aria-label="Main">${links}</nav>
+            <div class="actions">
+              <button class="lang" type="button" aria-label="Change language">${cfg.language}</button>
+              <a class="login" href="${cfg.login.href}">${cfg.login.label}</a>
+              <a class="signup" href="${cfg.signup.href}">${cfg.signup.label}</a>
+            </div>
+            <button class="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">${menuSVG}</button>
+          </div>
+        </header>`;
+
+            const header = mount.querySelector(".site-header");
+            const btn = mount.querySelector(".menu-btn");
+            btn.addEventListener("click", () => {
+                const open = header.classList.toggle("open");
+                btn.setAttribute("aria-expanded", String(open));
+            });
+        }
+
+        renderHeader(headerConfig, document.getElementById("header-root"));
+    </script>
+
+    <!-- =========================================
+       14. BOOKVENT PAGE DATA & INTERACTIVITY
+       ========================================= -->
+    <script>
+        const KHR_RATE = 4100;
+
+        // Safely render Lucide SVG icons when available
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === "function") {
+                    window.lucide.createIcons();
+                }
+            } catch (err) {
+                // Ignore icon rendering issues if CDN is temporarily blocked
+            }
+        }
+
+        // Clone a track's initial items once for seamless endless marquee scrolling
+        function cloneMarqueeOnce(track, itemSelector) {
+            if (!track || track.dataset.cloned === "true") return;
+            const originalItems = Array.from(track.querySelectorAll(itemSelector));
+            if (originalItems.length === 0) return;
+
+            const fragment = document.createDocumentFragment();
+            originalItems.forEach(item => {
+                const clone = item.cloneNode(true);
+                clone.setAttribute("aria-hidden", "true");
+                if (clone.tagName === "BUTTON" || clone.tagName === "A") {
+                    clone.tabIndex = -1;
+                }
+                clone.querySelectorAll("button, a, input, select").forEach(el => {
+                    el.tabIndex = -1;
+                });
+                fragment.appendChild(clone);
+            });
+
+            track.appendChild(fragment);
+            track.dataset.cloned = "true";
+        }
+
+        // Format USD + KHR display string
+        function formatPricePair(usdAmount) {
+            if (!usdAmount || usdAmount <= 0) {
+                return "Free (0 KHR)";
+            }
+            const formattedUsd = Number.isInteger(usdAmount) ? `$${usdAmount}` : `$${usdAmount.toFixed(2)}`;
+            const khrAmount = Math.round(usdAmount * KHR_RATE).toLocaleString("en-US");
+            return `${formattedUsd} / ${khrAmount} KHR`;
+        }
+
+        // Categories data with Lucide icon names
+        const CATEGORIES = [
+            { name: "Workshops", count: 14, icon: "wrench" },
+            { name: "Education", count: 19, icon: "graduation-cap" },
+            { name: "Technology", count: 16, icon: "cpu" },
+            { name: "Business", count: 12, icon: "briefcase" },
+            { name: "Conferences", count: 11, icon: "presentation" },
+            { name: "Music", count: 15, icon: "music" },
+            { name: "Sports", count: 9, icon: "trophy" },
+            { name: "Networking", count: 18, icon: "users" }
+        ];
+
+        // Events data (Featured + Upcoming)
+        const EVENTS = [
+            {
+                id: "tech-summit-2026",
+                featured: true,
+                upcoming: true,
+                category: "Technology",
+                photosCount: 3,
+                organizer: "Mekong Digital Lab",
+                verified: true,
+                title: "Cambodia Tech & AI Summit 2026",
+                dateTime: "2026-10-24 • 08:30 AM – 05:30 PM",
+                location: "Phnom Penh — Koh Pich (Diamond Island) Convention Center, Phnom Penh",
+                city: "Phnom Penh",
+                priceLabel: "$15 - $45",
+                unitPrice: 15,
+                description: "Join developers, AI builders, and founders across Cambodia for keynotes, live product demos, and hands-on sessions.",
+                images: [
+                    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=800&q=80"
+                ]
+            },
+            {
+                id: "ux-workshop",
+                featured: true,
+                upcoming: true,
+                category: "Workshops",
+                photosCount: 3,
+                organizer: "Phnom Penh Design Guild",
+                verified: true,
+                title: "Digital Product & UX Design Workshop",
+                dateTime: "2026-11-07 • 01:00 PM – 05:00 PM",
+                location: "Phnom Penh — RUPP Innovation Hub, Russian Blvd, Phnom Penh",
+                city: "Phnom Penh",
+                priceLabel: "$12",
+                unitPrice: 12,
+                description: "Practical UX research, wireframing, and UI design session led by experienced designers in Phnom Penh.",
+                images: [
+                    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80"
+                ]
+            },
+            {
+                id: "mekong-sound",
+                featured: true,
+                upcoming: true,
+                category: "Music",
+                photosCount: 3,
+                organizer: "Khmer Live Collective",
+                verified: true,
+                title: "Mekong Sound & Live Indie Night",
+                dateTime: "2026-11-21 • 06:30 PM – 11:00 PM",
+                location: "Siem Reap — Angkor Riverside Amphitheater, Siem Reap",
+                city: "Siem Reap",
+                priceLabel: "$18 - $35",
+                unitPrice: 18,
+                description: "An unforgettable evening of live indie music, acoustic sets, and local artists along the Siem Reap riverfront.",
+                images: [
+                    "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80"
+                ]
+            },
+            {
+                id: "sme-export-forum",
+                featured: false,
+                upcoming: true,
+                category: "Business",
+                photosCount: 3,
+                organizer: "Cambodia Commerce Hub",
+                verified: true,
+                title: "Cambodia SME & Export Readiness Forum",
+                dateTime: "2026-12-22 • 09:00 AM – 03:30 PM",
+                location: "Phnom Penh — Chaktomuk Conference Hall, Phnom Penh",
+                city: "Phnom Penh",
+                priceLabel: "$20",
+                unitPrice: 20,
+                description: "Learn export strategies, trade compliance, and business growth practices for Cambodian small and medium enterprises.",
+                images: [
+                    "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80"
+                ]
+            },
+            {
+                id: "career-scholarship-fair",
+                featured: false,
+                upcoming: true,
+                category: "Education",
+                photosCount: 3,
+                organizer: "Mekong Youth Futures",
+                verified: true,
+                title: "University Career & Scholarship Fair",
+                dateTime: "2027-01-10 • 08:00 AM – 04:00 PM",
+                location: "Battambang — Battambang Regional Campus Hall",
+                city: "Battambang",
+                priceLabel: "Free",
+                unitPrice: 0,
+                description: "Explore scholarship opportunities, career guidance, and student programs in Battambang with free QR entry.",
+                images: [
+                    "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80"
+                ]
+            },
+            {
+                id: "sihanouk-5k-run",
+                featured: false,
+                upcoming: true,
+                category: "Sports",
+                photosCount: 3,
+                organizer: "Coastal Active Club",
+                verified: true,
+                title: "Sihanouk Bay 5K & Community Run",
+                dateTime: "2027-01-24 • 06:00 AM – 09:30 AM",
+                location: "Sihanoukville — Independence Beach Promenade, Sihanoukville",
+                city: "Sihanoukville",
+                priceLabel: "$10",
+                unitPrice: 10,
+                description: "Start your morning with a coastal 5K run and community wellness meetup along Independence Beach Promenade.",
+                images: [
+                    "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80"
+                ]
+            }
+        ];
+
+        const WHY_CHOOSE = [
+            { icon: "shield-check", title: "Verified Organizers", desc: "Hosts undergo verification so attendees can book workshops, forums, and shows with confidence." },
+            { icon: "wallet", title: "Secure Local Payments", desc: "Checkout transparently with KHQR, ABA Pay, or Cash at Venue with clear USD and Khmer Riel totals." },
+            { icon: "qr-code", title: "Instant QR Tickets", desc: "Receive a digital boarding-pass ticket with a unique ticket ID and QR code immediately after confirmation." },
+            { icon: "calendar-check", title: "Easy Booking", desc: "Compare ticket tiers, pick seat quantities, and manage all your passes in one clean dashboard." }
+        ];
+
+        const HOW_IT_WORKS = [
+            { step: "01", title: "Discover an event", desc: "Search by category, city, or date across Cambodia." },
+            { step: "02", title: "Choose your ticket", desc: "Select your ticket tier and quantity with live availability." },
+            { step: "03", title: "Pay securely", desc: "Complete payment via KHQR, ABA Pay, or venue option." },
+            { step: "04", title: "Receive your QR ticket", desc: "Download or present your digital QR pass at the entrance." }
+        ];
+
+        const TRUSTED_ORGANIZERS = [
+            { name: "Mekong Digital Lab", city: "Phnom Penh", hosted: 18 },
+            { name: "Phnom Penh Design Guild", city: "Phnom Penh", hosted: 11 },
+            { name: "Khmer Live Collective", city: "Siem Reap", hosted: 14 },
+            { name: "Cambodia Commerce Hub", city: "Phnom Penh", hosted: 9 },
+            { name: "Mekong Youth Futures", city: "Battambang", hosted: 12 }
+        ];
+
+        // Interactive filter & booking state
+        let activePill = "All";
+        let selectedCategory = "All";
+        let selectedLocation = "All";
+        let searchKeyword = "";
+        let currentBookingEvent = null;
+        const savedEventIds = new Set(["tech-summit-2026", "mekong-sound"]);
+
+        // Render Popular Categories and clone once for endless left scroll
+        function renderCategories() {
+            const track = document.getElementById("categoriesTrack");
+            if (!track) return;
+
+            track.dataset.cloned = "false";
+            track.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="category-card" onclick="selectCategoryFromCard('${cat.name}')">
+          <div class="icon-badge"><i data-lucide="${cat.icon}" aria-hidden="true"></i></div>
+          <div class="category-name">${cat.name}</div>
+          <div class="category-count">${cat.count} events</div>
+        </button>
+      `).join("");
+
+            cloneMarqueeOnce(track, ".category-card");
+            refreshIcons();
+        }
+
+        // Build HTML for one event card
+        function createEventCardHTML(ev) {
+            const isSaved = savedEventIds.has(ev.id);
+            const fallbackImg = `https://placehold.co/600x400/172852/ffffff?text=${encodeURIComponent(ev.title)}`;
+
+            return `
+        <article class="event-card">
+          <div>
+            <div class="event-media">
+              <img src="${ev.images[0]}" alt="${ev.title}" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+              <span class="category-tag">${ev.category}</span>
+              <div class="media-actions">
+                <button type="button" class="photo-badge" onclick="openDetailsModal('${ev.id}', 0)" title="View photos">
+                  <i data-lucide="image" aria-hidden="true"></i>
+                  <span>${ev.photosCount}</span>
+                </button>
+                <button
+                  type="button"
+                  class="heart-btn ${isSaved ? "saved" : ""}"
+                  onclick="toggleSaveEvent('${ev.id}')"
+                  aria-label="${isSaved ? "Remove from saved" : "Save event"}"
+                >
+                  <i data-lucide="heart" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="event-body">
+              <div class="organizer-row">
+                <span class="organizer-name">${ev.organizer}</span>
+                ${ev.verified ? `<span class="verified-text">✓ Verified</span>` : ""}
+              </div>
+              <h3 class="event-title">${ev.title}</h3>
+              <div class="event-meta">
+                <i data-lucide="calendar" aria-hidden="true"></i>
+                <span>${ev.dateTime}</span>
+              </div>
+              <div class="event-meta">
+                <i data-lucide="map-pin" aria-hidden="true"></i>
+                <span>${ev.location}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="event-footer">
+            <div>
+              <div class="price-label">Starting at</div>
+              <div class="price-value">${ev.priceLabel}</div>
+            </div>
+            <div class="card-buttons">
+              <button type="button" class="btn-book" onclick="openBookingModal('${ev.id}')">
+                <i data-lucide="zap" aria-hidden="true"></i>
+                <span>Book</span>
+              </button>
+              <button type="button" class="btn-details" onclick="openDetailsModal('${ev.id}', 0)">Details</button>
+            </div>
+          </div>
+        </article>
+      `;
+        }
+
+        // Render Featured Events (3 cards)
+        function renderFeaturedEvents() {
+            const grid = document.getElementById("featuredGrid");
+            if (!grid) return;
+            const featured = EVENTS.filter(ev => ev.featured);
+            grid.innerHTML = featured.map(createEventCardHTML).join("");
+            refreshIcons();
+        }
+
+        // Render Upcoming Events based on active filters
+        function renderUpcomingEvents() {
+            const grid = document.getElementById("upcomingGrid");
+            if (!grid) return;
+            const query = searchKeyword.trim().toLowerCase();
+
+            const matches = EVENTS.filter(ev => {
+                if (!ev.upcoming) return false;
+
+                const matchesPill = (activePill === "All") || (ev.category === activePill);
+                const matchesDropdownCat = (selectedCategory === "All") || (ev.category === selectedCategory);
+                const matchesCity = (selectedLocation === "All") || (ev.city === selectedLocation);
+                const matchesQuery = !query ||
+                    ev.title.toLowerCase().includes(query) ||
+                    ev.category.toLowerCase().includes(query) ||
+                    ev.organizer.toLowerCase().includes(query) ||
+                    ev.location.toLowerCase().includes(query);
+
+                return matchesPill && matchesDropdownCat && matchesCity && matchesQuery;
+            });
+
+            if (matches.length === 0) {
+                grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="font-weight: 700; margin: 0 0 6px;">No matching events found</p>
+            <p class="section-subtitle" style="margin-bottom: 14px;">Try another keyword, category, or location.</p>
+            <button type="button" class="btn-book" onclick="resetAllFilters()">Reset Filters</button>
+          </div>
+        `;
+                refreshIcons();
+                return;
+            }
+
+            grid.innerHTML = matches.map(createEventCardHTML).join("");
+            refreshIcons();
+        }
+
+        // Render Why Choose (right), How It Works (left), and Trusted Organizers (right)
+        function renderInfoSections() {
+            const whyTrack = document.getElementById("whyTrack");
+            if (whyTrack) {
+                whyTrack.dataset.cloned = "false";
+                whyTrack.innerHTML = WHY_CHOOSE.map(item => `
+          <div class="info-card">
+            <div class="icon-badge"><i data-lucide="${item.icon}" aria-hidden="true"></i></div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+          </div>
+        `).join("");
+                cloneMarqueeOnce(whyTrack, ".info-card");
+            }
+
+            const howTrack = document.getElementById("howTrack");
+            if (howTrack) {
+                howTrack.dataset.cloned = "false";
+                howTrack.innerHTML = HOW_IT_WORKS.map(step => `
+          <div class="info-card">
+            <div class="step-badge">${step.step}</div>
+            <h3>${step.title}</h3>
+            <p>${step.desc}</p>
+          </div>
+        `).join("");
+                cloneMarqueeOnce(howTrack, ".info-card");
+            }
+
+            const orgTrack = document.getElementById("organizersTrack");
+            if (orgTrack) {
+                orgTrack.dataset.cloned = "false";
+                orgTrack.innerHTML = TRUSTED_ORGANIZERS.map(org => `
+          <div class="org-card">
+            <div class="org-top">
+              <h3 class="org-name">${org.name}</h3>
+              <span class="org-badge">✓ Verified</span>
+            </div>
+            <div class="org-meta">${org.city} • ${org.hosted} events hosted</div>
+          </div>
+        `).join("");
+                cloneMarqueeOnce(orgTrack, ".org-card");
+            }
+
+            refreshIcons();
+        }
+
+        // Sync active pill button styling
+        function updatePillButtons() {
+            document.querySelectorAll("#filterPills .filter-pill").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.pill === activePill);
+            });
+            document.querySelectorAll(".quick-pill").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.quick === activePill);
+            });
+        }
+
+        // Category card click handler
+        function selectCategoryFromCard(catName) {
+            const pillCategories = ["Technology", "Workshops", "Music", "Business", "Education"];
+            activePill = pillCategories.includes(catName) ? catName : "All";
+            selectedCategory = pillCategories.includes(catName) ? catName : "All";
+            document.getElementById("categorySelect").value = selectedCategory;
+            updatePillButtons();
+            renderUpcomingEvents();
+            document.getElementById("upcoming-section").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Reset all filters
+        function resetAllFilters() {
+            activePill = "All";
+            selectedCategory = "All";
+            selectedLocation = "All";
+            searchKeyword = "";
+            document.getElementById("searchInput").value = "";
+            document.getElementById("categorySelect").value = "All";
+            document.getElementById("locationSelect").value = "All";
+            updatePillButtons();
+            renderUpcomingEvents();
+        }
+
+        // Toggle favorite heart
+        function toggleSaveEvent(eventId) {
+            if (savedEventIds.has(eventId)) {
+                savedEventIds.delete(eventId);
+            } else {
+                savedEventIds.add(eventId);
+            }
+            renderFeaturedEvents();
+            renderUpcomingEvents();
+        }
+
+        // Open Details Modal with image switcher
+        function openDetailsModal(eventId, photoIndex) {
+            const ev = EVENTS.find(item => item.id === eventId);
+            if (!ev) return;
+
+            const idx = Math.max(0, Math.min(photoIndex || 0, ev.images.length - 1));
+            const fallbackImg = `https://placehold.co/600x400/172852/ffffff?text=${encodeURIComponent(ev.title)}`;
+            const imgEl = document.getElementById("detailsImage");
+
+            imgEl.src = ev.images[idx];
+            imgEl.alt = ev.title;
+            imgEl.onerror = function () {
+                this.onerror = null;
+                this.src = fallbackImg;
+            };
+
+            document.getElementById("gallerySwitcher").innerHTML = ev.images.map((_, i) => `
+        <button
+          type="button"
+          class="gallery-thumb-btn ${i === idx ? "active" : ""}"
+          onclick="openDetailsModal('${ev.id}', ${i})"
+        >
+          Photo ${i + 1}
+        </button>
+      `).join("");
+
+            document.getElementById("detailsMeta").textContent = `${ev.category} • ${ev.dateTime} • ${ev.location}`;
+            document.getElementById("detailsTitle").textContent = ev.title;
+            document.getElementById("detailsDesc").textContent = ev.description;
+            document.getElementById("detailsPrice").textContent = ev.priceLabel;
+
+            document.getElementById("detailsBookBtn").onclick = function () {
+                closeModal("detailsModal");
+                openBookingModal(ev.id);
+            };
+
+            document.getElementById("detailsModal").classList.add("open");
+            refreshIcons();
+        }
+
+        // Open Booking Modal
+        function openBookingModal(eventId) {
+            const ev = EVENTS.find(item => item.id === eventId);
+            if (!ev) return;
+
+            currentBookingEvent = ev;
+            document.getElementById("bookingTitle").textContent = `Book: ${ev.title}`;
+            document.getElementById("bookingEventInfo").textContent = `${ev.dateTime} • ${ev.location}`;
+            document.getElementById("ticketTier").value = "standard";
+            document.getElementById("ticketQty").value = "1";
+            document.getElementById("bookingForm").style.display = "block";
+            document.getElementById("ticketConfirmation").style.display = "none";
+
+            updateBookingTotal();
+            document.getElementById("bookingModal").classList.add("open");
+        }
+
+        // Calculate tier unit price and total ticket price in USD and 4,100 KHR
+        function updateBookingTotal() {
+            if (!currentBookingEvent) return;
+            const tier = document.getElementById("ticketTier").value;
+            const isVip = tier === "vip";
+            const tierName = isVip ? "VIP Pass (1.5x)" : "Standard Pass (1.0x)";
+            const multiplier = isVip ? 1.5 : 1.0;
+            const qty = Number(document.getElementById("ticketQty").value) || 1;
+            const unit = currentBookingEvent.unitPrice * multiplier;
+            const total = unit * qty;
+
+            document.getElementById("selectedTierText").textContent = tierName;
+            document.getElementById("unitPriceText").textContent = formatPricePair(unit);
+            document.getElementById("totalPriceText").textContent = formatPricePair(total);
+        }
+
+        // Open Info Modal for footer links
+        function openInfoModal(title, message) {
+            document.getElementById("infoTitle").textContent = title;
+            document.getElementById("infoBody").textContent = message;
+            document.getElementById("infoModal").classList.add("open");
+        }
+
+        // Close any modal by ID
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.remove("open");
+        }
+
+        // Attach event listeners safely
+        const searchForm = document.getElementById("searchForm");
+        if (searchForm) {
+            searchForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                searchKeyword = document.getElementById("searchInput").value;
+                selectedCategory = document.getElementById("categorySelect").value;
+                selectedLocation = document.getElementById("locationSelect").value;
+
+                const pillCategories = ["Technology", "Workshops", "Music", "Business", "Education"];
+                activePill = pillCategories.includes(selectedCategory) ? selectedCategory : "All";
+
+                updatePillButtons();
+                renderUpcomingEvents();
+                document.getElementById("upcoming-section").scrollIntoView({ behavior: "smooth" });
+            });
+        }
+
+        document.querySelectorAll(".quick-pill").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const cat = this.dataset.quick;
+                activePill = (activePill === cat) ? "All" : cat;
+                selectedCategory = activePill;
+                document.getElementById("categorySelect").value = selectedCategory;
+                updatePillButtons();
+                renderUpcomingEvents();
+                document.getElementById("upcoming-section").scrollIntoView({ behavior: "smooth" });
+            });
+        });
+
+        document.querySelectorAll("#filterPills .filter-pill").forEach(btn => {
+            btn.addEventListener("click", function () {
+                activePill = this.dataset.pill;
+                selectedCategory = activePill;
+                document.getElementById("categorySelect").value = selectedCategory;
+                updatePillButtons();
+                renderUpcomingEvents();
+            });
+        });
+
+        const ticketTierEl = document.getElementById("ticketTier");
+        if (ticketTierEl) {
+            ticketTierEl.addEventListener("change", updateBookingTotal);
+        }
+
+        const ticketQtyEl = document.getElementById("ticketQty");
+        if (ticketQtyEl) {
+            ticketQtyEl.addEventListener("change", updateBookingTotal);
+        }
+
+        const bookingForm = document.getElementById("bookingForm");
+        if (bookingForm) {
+            bookingForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                if (!currentBookingEvent) return;
+
+                const name = document.getElementById("attendeeName").value.trim();
+                const email = document.getElementById("attendeeEmail").value.trim();
+                const tier = document.getElementById("ticketTier").value;
+                const tierLabel = tier === "vip" ? "VIP Pass" : "Standard Pass";
+                const multiplier = tier === "vip" ? 1.5 : 1.0;
+                const qty = Number(document.getElementById("ticketQty").value) || 1;
+                const payment = document.getElementById("paymentMethod").value;
+                const total = currentBookingEvent.unitPrice * multiplier * qty;
+                const ticketId = "BKV-" + Math.floor(100000 + Math.random() * 900000);
+
+                document.getElementById("confTicketId").textContent = ticketId;
+                document.getElementById("confEventName").textContent = currentBookingEvent.title;
+                document.getElementById("confName").textContent = name;
+                document.getElementById("confEmail").textContent = email;
+                document.getElementById("confQty").textContent = `${tierLabel} × ${qty}`;
+                document.getElementById("confPayment").textContent = payment;
+                document.getElementById("confTotal").textContent = formatPricePair(total);
+
+                document.getElementById("bookingForm").style.display = "none";
+                document.getElementById("ticketConfirmation").style.display = "block";
+                refreshIcons();
+            });
+        }
+
+        // Close modal when clicking backdrop
+        document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+            backdrop.addEventListener("click", function (e) {
+                if (e.target === this) {
+                    this.classList.remove("open");
+                }
+            });
+        });
+
+        // Language button toggle in header
+        const langBtn = document.querySelector("#header-root .lang");
+        if (langBtn) {
+            langBtn.addEventListener("click", function () {
+                this.textContent = this.textContent.trim() === "EN" ? "KM" : "EN";
+            });
+        }
+
+        // Initial page render
+        renderCategories();
+        renderFeaturedEvents();
+        renderUpcomingEvents();
+        renderInfoSections();
+        refreshIcons();
+    </script>
+</body>
+
+</html>
