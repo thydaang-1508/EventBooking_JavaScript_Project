@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookvent - Explore Events</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #37319f;
+    --indigo-soft: #eceefe;
+    --orange: #f9a31a;
+    --orange-dark: #e8930c;
+    --ink: #14143a;
+    --muted: #5b6078;
+    --line: #e5e7ee;
+    --bg: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f4f6fb; min-height: 100vh; display: flex; flex-direction: column; }
+  main { flex: 1; }
+  [hidden] { display: none !important; }
+
+  /* ================= HEADER ================= */
+  .site-header { background: var(--bg); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
+  .header-inner { max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1; }
+  .brand-name { font-size: 20px; font-weight: 700; color: var(--indigo); letter-spacing: -0.01em; }
+  .brand-tag { font-size: 9.5px; letter-spacing: 0.22em; color: var(--muted); margin-top: 5px; }
+  .nav { display: flex; gap: 40px; }
+  .nav a { position: relative; text-decoration: none; color: var(--ink); font-size: 16px; font-weight: 500; padding: 6px 0; }
+  .nav a:hover { color: var(--indigo); }
+  .nav a.active { font-weight: 600; }
+  .nav a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: var(--orange); }
+  .actions { display: flex; align-items: center; gap: 20px; }
+  .lang { font: inherit; font-size: 14px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .lang:hover { border-color: var(--indigo); color: var(--indigo); }
+  .login { color: var(--ink); font-weight: 600; font-size: 16px; text-decoration: none; }
+  .login:hover { color: var(--indigo); }
+  .signup { background: var(--orange); color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; padding: 10px 20px; border-radius: 10px; transition: background .15s; }
+  .signup:hover { background: var(--orange-dark); }
+  .menu-btn { display: none; background: none; border: 0; cursor: pointer; padding: 8px; color: var(--ink); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; border-radius: 6px; }
+
+  @media (max-width: 960px) {
+    .header-inner { padding: 12px 20px; flex-wrap: wrap; }
+    .menu-btn { display: block; }
+    .nav, .actions { display: none; width: 100%; }
+    .site-header.open .nav { display: flex; flex-direction: column; gap: 4px; order: 3; }
+    .site-header.open .nav a { padding: 12px 0; }
+    .site-header.open .nav a.active::after { bottom: 6px; right: auto; width: 40px; }
+    .site-header.open .actions { display: flex; order: 4; padding: 8px 0 12px; }
+  }
+
+  /* ================= EXPLORE EVENTS ================= */
+  .ev-wrap { max-width: 1100px; margin: 0 auto; padding: 32px 24px 48px; }
+  .ev-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .ev-wrap h1 { font-size: 28px; font-weight: 700; }
+  .ev-count { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .ev-pill { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 18px; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .ev-pill:hover:not(:disabled) { border-color: var(--indigo); color: var(--indigo); }
+  .ev-pill:disabled { color: #b4b8c8; cursor: not-allowed; }
+  .ev-row { display: flex; gap: 10px; margin-top: 20px; }
+  .ev-field { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 11px 14px; font: inherit; font-size: 13px; color: var(--ink); }
+  .ev-field:focus { outline: 2px solid var(--indigo); outline-offset: 1px; }
+  #ev-search { flex: 1; }
+  .ev-filters { display: flex; gap: 16px; align-items: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .ev-filters label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+  .ev-filters select, .ev-filters input[type=date] { min-width: 190px; }
+  .ev-price { flex: 1; min-width: 200px; }
+  .ev-price input { width: 100%; accent-color: var(--indigo); }
+  .ev-free { flex-direction: row !important; align-items: center; gap: 6px !important; padding-bottom: 10px; cursor: pointer; }
+  .ev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; }
+  .ev-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .ev-thumb { height: 102px; position: relative; }
+  .ev-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ev-chip { position: absolute; top: 10px; left: 10px; background: #fff; color: var(--indigo); font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 1; }
+  .ev-body { padding: 12px 14px 14px; display: flex; flex-direction: column; flex: 1; }
+  .ev-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .ev-meta b { color: var(--indigo); font-weight: 600; }
+  .ev-title { font-size: 14.5px; font-weight: 700; margin-top: 6px; line-height: 1.3; }
+  .ev-info { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; flex: 1; }
+  .ev-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; }
+  .ev-from { font-size: 10px; color: var(--muted); }
+  .ev-amount { font-size: 14px; font-weight: 700; }
+  .ev-btns { display: flex; gap: 8px; }
+  .ev-book { background: var(--orange); border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .ev-book:hover { background: var(--orange-dark); }
+  .ev-details { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .ev-details:hover { border-color: var(--indigo); }
+  .ev-empty { grid-column: 1/-1; text-align: center; padding: 48px 0; color: var(--muted); font-size: 14px; }
+  .ev-pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 32px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 900px) { .ev-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .ev-grid { grid-template-columns: 1fr; } .ev-row { flex-direction: column; } }
+
+  /* ================= EVENT DETAIL ================= */
+  .dt-wrap { max-width: 1100px; margin: 0 auto; padding: 24px 24px 56px; }
+  .dt-crumbs { font-size: 12px; color: var(--muted); }
+  .dt-crumbs a { color: var(--muted); text-decoration: none; }
+  .dt-crumbs a:hover { color: var(--indigo); text-decoration: underline; }
+  .dt-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; margin-top: 14px; align-items: start; }
+  .dt-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .dt-hero { position: relative; height: 266px; border-radius: 10px; overflow: hidden; }
+  .dt-hero img, .dt-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dt-thumbs { display: flex; gap: 10px; margin-top: 10px; }
+  .dt-thumb { position: relative; width: 84px; height: 36px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .dt-thumb.active { border-color: var(--indigo); }
+  .dt-info { padding: 16px 6px 6px; }
+  .dt-chip { display: inline-block; background: var(--indigo-soft); color: var(--indigo); font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .dt-title { font-size: 24px; font-weight: 700; margin-top: 10px; line-height: 1.25; }
+  .dt-org { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .dt-desc { font-size: 13px; color: #34385a; line-height: 1.7; margin-top: 18px; max-width: 62ch; }
+  .dt-facts { display: flex; gap: 40px; flex-wrap: wrap; margin-top: 20px; }
+  .dt-fact small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .dt-fact strong { font-size: 12.5px; font-weight: 700; }
+
+  .tk { padding: 18px 16px 16px; position: sticky; top: 88px; }
+  .tk-head { display: flex; justify-content: space-between; align-items: center; }
+  .tk-head h2 { font-size: 16px; font-weight: 700; }
+  .tk-heart { background: none; border: 0; cursor: pointer; font-size: 20px; line-height: 1; color: #c9ccd9; padding: 4px; }
+  .tk-heart[aria-pressed="true"] { color: #dc2646; }
+  .tk-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .tk-opt { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; cursor: pointer; position: relative; }
+  .tk-opt:hover { border-color: #b9bce6; }
+  .tk-opt.selected { border-color: var(--indigo); background: var(--indigo-soft); }
+  .tk-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .tk-opt:has(input:focus-visible) { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .tk-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; }
+  .tk-row .dot { display: inline-block; width: 12px; }
+  .tk-sub { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+  .tk-opt.soldout { opacity: .55; cursor: not-allowed; }
+  .tk-qty { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; }
+  .tk-qty select { font: inherit; font-size: 12px; font-weight: 400; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tk-qty select:focus { outline: 2px solid var(--indigo); outline-offset: 1px; }
+  .tk-sum { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #34385a; }
+  .tk-sum div { display: flex; justify-content: space-between; }
+  .tk-sum .total { color: var(--ink); font-weight: 700; font-size: 14px; margin-top: 2px; }
+  .tk-book { width: 100%; margin-top: 16px; background: var(--orange); color: var(--ink); border: 0; border-radius: 8px; padding: 13px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .tk-book:hover:not(:disabled) { background: var(--orange-dark); }
+  .tk-book:disabled { background: #e3e5ee; color: #9aa0b8; cursor: not-allowed; }
+  .dt-missing { text-align: center; padding: 80px 0; color: var(--muted); }
+  .dt-missing a { color: var(--indigo); font-weight: 600; }
+  @media (max-width: 860px) {
+    .dt-layout { grid-template-columns: 1fr; }
+    .tk { position: static; }
+    .dt-hero { height: 220px; }
+  }
+
+  /* ================= BOOKING FORM (DIALOG) ================= */
+  .bk { border: 0; border-radius: 16px; padding: 0; margin: auto; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; color: var(--ink); font-family: inherit; background: #fff; }
+  .bk:focus { outline: none; }
+  .bk::backdrop { background: rgba(20, 20, 58, .55); }
+  .bk-inner { padding: 22px 22px 20px; }
+
+  /* picture at the top of the booking form */
+  .bk-cover { position: relative; height: 140px; border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  .bk-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bk-cover-chip { position: absolute; left: 10px; bottom: 10px; z-index: 1; background: #fff; color: var(--indigo); font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .bk-cover-small { height: 96px; }
+
+  .bk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .bk-head h2 { font-size: 19px; font-weight: 700; }
+  .bk-head p { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .bk-close { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted); padding: 0 4px; }
+  .bk-close:hover { color: var(--ink); }
+  .bk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .bk-grid .full { grid-column: 1 / -1; }
+  .bk-f { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; }
+  .bk-f input, .bk-f select { font: inherit; font-size: 13px; font-weight: 400; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; }
+  .bk-f input:focus, .bk-f select:focus { outline: 2px solid var(--indigo); outline-offset: 1px; }
+  .bk-f input:user-invalid { border-color: #dc2646; }
+  .bk-terms { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: #34385a; line-height: 1.5; cursor: pointer; }
+  .bk-terms input { margin-top: 3px; accent-color: var(--indigo); }
+  .bk-sum { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; color: #34385a; }
+  .bk-sum div { display: flex; justify-content: space-between; gap: 12px; }
+  .bk-sum .total { color: var(--ink); font-weight: 700; font-size: 15px; margin-top: 2px; }
+  .bk-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .bk-actions button { flex: 1; font: inherit; font-size: 13.5px; font-weight: 700; border-radius: 8px; padding: 13px; cursor: pointer; }
+  .bk-cancel { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .bk-cancel:hover { border-color: var(--indigo); }
+  .bk-submit { background: var(--orange); border: 0; color: var(--ink); }
+  .bk-submit:hover { background: var(--orange-dark); }
+
+  .bk-done { text-align: center; padding: 14px 4px 4px; }
+  .bk-check { width: 56px; height: 56px; border-radius: 50%; background: #e3f6ea; color: #17803d; display: grid; place-items: center; margin: 0 auto 14px; font-size: 28px; }
+  .bk-done h2 { font-size: 20px; }
+  .bk-done p { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .bk-code { display: inline-block; margin-top: 14px; background: var(--indigo-soft); color: var(--indigo); font-weight: 700; letter-spacing: .08em; font-size: 18px; padding: 10px 18px; border-radius: 10px; }
+  .bk-receipt { text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; }
+  .bk-receipt div { display: flex; justify-content: space-between; gap: 12px; }
+  .bk-receipt span:first-child { color: var(--muted); }
+  .bk-receipt span:last-child { font-weight: 600; text-align: right; }
+  @media (max-width: 480px) { .bk-grid { grid-template-columns: 1fr; } .bk-inner { padding: 18px 16px; } .bk-cover { height: 110px; } }
+
+  /* ================= HOVER & CLICK EFFECTS ================= */
+  .ev-card, .bkl-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .ev-card { cursor: pointer; }
+  .ev-thumb { overflow: hidden; }
+  .ev-thumb img, .dt-hero img { transition: transform .35s ease; }
+  .ev-title { transition: color .15s; }
+  .ev-book, .ev-details, .ev-pill, .tk-book, .tk-opt, .dt-thumb, .bk-actions button, .signup, .lang, .tk-heart, .bk-close {
+    transition: transform .12s ease, box-shadow .15s ease, background .15s, border-color .15s, color .15s;
+  }
+  .nav a:not(.active):hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: #d9dcec; }
+
+  /* hover (only on devices that really have a mouse, so it never "sticks" on phones) */
+  @media (hover: hover) {
+    .ev-card:hover, .bkl-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(20, 20, 58, .13); border-color: #c4c8f0; }
+    .ev-card:hover .ev-thumb img { transform: scale(1.07); }
+    .ev-card:hover .ev-title { color: var(--indigo); }
+    .ev-book:hover:not(:disabled), .tk-book:hover:not(:disabled), .signup:hover { box-shadow: 0 6px 16px rgba(249, 163, 26, .4); transform: translateY(-1px); }
+    .ev-details:hover, .ev-pill:hover:not(:disabled), .bk-cancel:hover { background: var(--indigo-soft); }
+    .dt-thumb:hover:not(.active) { border-color: #b9bce6; transform: translateY(-2px); }
+    .tk-opt:hover:not(.soldout) { box-shadow: 0 4px 14px rgba(55, 49, 159, .12); }
+    .tk-heart:hover { color: #dc2646; transform: scale(1.15); }
+    .bk-close:hover { transform: rotate(90deg); }
+  }
+
+  /* click / tap feedback */
+  .ev-card:active { transform: translateY(-1px) scale(.99); box-shadow: 0 4px 12px rgba(20, 20, 58, .1); }
+  .ev-book:active:not(:disabled), .ev-details:active, .ev-pill:active:not(:disabled), .tk-book:active:not(:disabled),
+  .bk-actions button:active, .signup:active, .lang:active, .tk-heart:active { transform: scale(.96); box-shadow: none; }
+  .tk-opt:active:not(.soldout), .dt-thumb:active { transform: scale(.98); }
+  .bkl-card:active { transform: scale(.995); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ev-card, .bkl-card, .ev-thumb img, .dt-hero img, .ev-book, .ev-details, .ev-pill, .tk-book, .tk-opt, .dt-thumb, .bk-actions button, .signup, .lang, .tk-heart, .bk-close { transition: none !important; transform: none !important; }
+  }
+
+  /* ================= CANCEL BOOKING ================= */
+  .bk-danger { background: #dc2646; border: 0; color: #fff; }
+  .bk-danger:hover { background: #b91c3a; }
+  .bkl-cancel-btn { color: #dc2646; border-color: #f3c0c9; }
+  .ev-details.bkl-cancel-btn:hover { background: #fdecef; border-color: #dc2646; }
+  .bkl-status { display: inline-block; margin-left: 6px; background: #fdecef; color: #b91c3a; font-weight: 700; font-size: 11px; padding: 3px 9px; border-radius: 999px; }
+  .bkl-hint { font-size: 11.5px; color: #17803d; margin-top: 4px; font-weight: 600; }
+  .bkl-hint.muted { color: var(--muted); font-weight: 400; }
+  .bkl-card.is-cancelled { background: #fafafc; }
+  .bkl-card.is-cancelled .bkl-title, .bkl-card.is-cancelled .bkl-total { text-decoration: line-through; color: var(--muted); }
+  .bkl-card.is-cancelled .bkl-thumb { filter: grayscale(1); opacity: .6; }
+  .bk-danger-link { color: #dc2646; }
+  .bk-code.is-cancelled { text-decoration: line-through; background: #f1f2f6; color: var(--muted); }
+
+  /* ================= MY BOOKINGS (now inside the Explore page) ================= */
+  .bkl-wrap { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  .bkl-wrap h2 { font-size: 28px; font-weight: 700; }
+  .bkl-list { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+  .bkl-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; gap: 16px; align-items: center; }
+  .bkl-thumb { position: relative; width: 120px; height: 76px; border-radius: 10px; overflow: hidden; flex: none; }
+  .bkl-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bkl-main { flex: 1; min-width: 0; }
+  .bkl-code { display: inline-block; background: var(--indigo-soft); color: var(--indigo); font-weight: 700; letter-spacing: .06em; font-size: 11px; padding: 3px 9px; border-radius: 999px; }
+  .bkl-title { font-size: 15px; font-weight: 700; margin-top: 6px; }
+  .bkl-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .bkl-side { text-align: right; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .bkl-total { font-size: 15px; font-weight: 700; }
+  .bkl-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .ev-booked { position: absolute; top: 10px; right: 10px; z-index: 1; background: #e3f6ea; color: #17803d; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .ev-mybk { display: block; margin-top: 6px; }
+  .bkl-empty { text-align: center; padding: 56px 0; color: var(--muted); font-size: 14px; }
+  .bkl-empty a { color: var(--indigo); font-weight: 600; }
+  @media (max-width: 600px) { .bkl-card { flex-wrap: wrap; } .bkl-thumb { width: 100%; height: 110px; } .bkl-side { flex-direction: row; width: 100%; justify-content: space-between; align-items: center; } }
+
+  .bk-note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .bk-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--indigo); cursor: pointer; text-decoration: underline; }
+  .bk-sub-title { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  @media print {
+    body * { visibility: hidden; }
+    .bk, .bk * { visibility: visible; }
+    .bk { position: fixed; top: 0; left: 50%; transform: translateX(-50%); margin: 0; width: 520px; max-height: none; overflow: visible; }
+    .bk-actions, .bk-note { display: none !important; }
+  }
+
+  /* ================= FOOTER ================= */
+  .site-footer { background: #141f55; color: #c9d1f0; font-family: Inter, system-ui, sans-serif; }
+  .footer-inner { max-width: 1100px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+  .footer-brand h3 { color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .footer-brand p { font-size: 13px; line-height: 1.9; max-width: 260px; color: #b9c3ec; }
+  .footer-col h4 { color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .footer-col a { color: #c9d1f0; font-size: 13px; text-decoration: none; }
+  .footer-col a:hover { color: #fff; text-decoration: underline; }
+  .site-footer a:focus-visible { outline: 3px solid #f9a31a; outline-offset: 3px; border-radius: 4px; }
+  @media (max-width: 800px) { .footer-inner { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .footer-inner { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div id="header-root"></div>
+
+<main>
+  <!-- VIEW 1: EXPLORE EVENTS (events on top, My Bookings below) -->
+  <div class="ev-wrap" id="view-list">
+    <div class="ev-top">
+      <div>
+        <h1>Explore Events</h1>
+        <p class="ev-count" id="ev-count"></p>
+        <button class="bk-link ev-mybk" id="ev-mybk" type="button" hidden></button>
+      </div>
+      <button class="ev-pill" id="ev-reset" type="button">Reset Filters</button>
+    </div>
+
+    <div class="ev-row">
+      <input class="ev-field" id="ev-search" type="search" placeholder="Search event title, organizer, or keyword">
+      <select class="ev-field" id="ev-sort" aria-label="Sort events">
+        <option value="popular">Sort: Popular</option>
+        <option value="date">Sort: Soonest</option>
+        <option value="low">Sort: Price low to high</option>
+        <option value="high">Sort: Price high to low</option>
+      </select>
+    </div>
+
+    <div class="ev-filters">
+      <label>Category<select class="ev-field" id="ev-category"></select></label>
+      <label>Location<select class="ev-field" id="ev-location"></select></label>
+      <label>On or after date<input class="ev-field" id="ev-date" type="date"></label>
+      <label class="ev-price"><span id="ev-priceLabel">Max Price: $100</span>
+        <input id="ev-price" type="range" min="0" max="100" value="100">
+      </label>
+      <label class="ev-free"><input type="checkbox" id="ev-free"> Free Events Only</label>
+    </div>
+
+    <div class="ev-grid" id="ev-grid"></div>
+
+    <div class="ev-pager">
+      <button class="ev-pill" id="ev-prev" type="button">Previous</button>
+      <span id="ev-pageInfo"></span>
+      <button class="ev-pill" id="ev-next" type="button">Next</button>
+    </div>
+
+    <!-- MY BOOKINGS (same page, below the events) -->
+    <section class="bkl-wrap" id="view-bookings" aria-label="My Bookings"></section>
+  </div>
+
+  <!-- VIEW 2: EVENT DETAIL -->
+  <div class="dt-wrap" id="view-detail" hidden></div>
+</main>
+
+<!-- BOOKING FORM -->
+<dialog class="bk" id="bk-dialog" aria-labelledby="bk-title"></dialog>
+
+<div id="footer-root"></div>
+
+<!-- HEADER -->
+<script>
+  const headerConfig = {
+    brand: { name: "Bookvent", tagline: "BOOK YOUR EVENT", href: "#/" },
+    links: [
+      { label: "Home", href: "/" },
+      { label: "Explore Events", href: "#/" },
+      { label: "Categories", href: "/categories" },
+      { label: "About Us", href: "/about" }
+    ],
+    language: "EN",
+    login: { label: "Log In", href: "/login" },
+    signup: { label: "Sign Up", href: "/signup" },
+    activePath: "#/"
+  };
+
+  const logoSVG = `
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M6 4h28a3 3 0 0 1 3 3v8a5 5 0 0 0 0 10v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a5 5 0 0 0 0-10V7a3 3 0 0 1 3-3z" fill="#37319f" transform="translate(0 1) scale(1 .9)"/>
+      <path d="M12.5 13.5 20 24l7.5-10.5" fill="none" stroke="#ff9a3c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  const menuSVG = `
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16"/>
+    </svg>`;
+
+  function renderHeader(cfg, mount) {
+    const links = cfg.links.map(l =>
+      `<a href="${l.href}" class="${l.href === cfg.activePath ? "active" : ""}" ${l.href === cfg.activePath ? 'aria-current="page"' : ""}>${l.label}</a>`
+    ).join("");
+
+    mount.innerHTML = `
+      <header class="site-header">
+        <div class="header-inner">
+          <a class="brand" href="${cfg.brand.href}" aria-label="${cfg.brand.name} home">
+            ${logoSVG}
+            <span class="brand-text">
+              <span class="brand-name">${cfg.brand.name}</span>
+              <span class="brand-tag">${cfg.brand.tagline}</span>
+            </span>
+          </a>
+          <nav class="nav" aria-label="Main">${links}</nav>
+          <div class="actions">
+            <button class="lang" type="button" aria-label="Change language">${cfg.language}</button>
+            <a class="login" href="${cfg.login.href}">${cfg.login.label}</a>
+            <a class="signup" href="${cfg.signup.href}">${cfg.signup.label}</a>
+          </div>
+          <button class="menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false">${menuSVG}</button>
+        </div>
+      </header>`;
+
+    const header = mount.querySelector(".site-header");
+    const btn = mount.querySelector(".menu-btn");
+    btn.addEventListener("click", () => {
+      const open = header.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
+  }
+  renderHeader(headerConfig, document.getElementById("header-root"));
+</script>
+
+<!-- EVENTS, DETAIL AND BOOKING -->
+<script>
+(function () {
+  const PAGE_SIZE = 6;
+  const FEE_RATE = 0.05;
+  const CANCEL_HOURS = 5;                                   // a booking can be cancelled for this many hours after it was made
+  const CANCEL_WINDOW_MS = CANCEL_HOURS * 60 * 60 * 1000;
+  const altGradients = [["#b45309", "#1f2937"], ["#475569", "#1e1b4b"]];
+
+  /* ---------- DATA ---------- */
+  // gallery: add your own photos per event, e.g. gallery:["images/a.png","images/b.png"].
+  // Any empty gallery slot is filled automatically with photos from other events (see renderDetail).
+  const events = [
+    { id:1, title:"Cambodia Tech & AI Summit 2026", category:"Technology", organizer:"Khmer Digital Lab", date:"2026-10-24", time:"9:00 AM", venue:"Koh Pich Convention Center", city:"Phnom Penh", popularity:98, gradient:["#3730a3","#7c3aed"], image:"images/technology-summit.png", gallery:[],
+      description:"A full day of talks, demos, and workshops on AI, cloud, and product building in Cambodia, with speakers from across Southeast Asia.",
+      tickets:[
+        { id:"std", name:"Standard Pass", price:15, left:300, note:"Access to all talks and the expo floor" },
+        { id:"vip", name:"VIP Pass", price:45, left:60, note:"Front-row seating, lunch, and networking dinner" } ] },
+    { id:2, title:"Mekong Sound & Live Indie Night", category:"Music", organizer:"Khmer Live Collective", date:"2026-11-21", time:"6:30 PM", venue:"Angkor Riverside Amphitheater", city:"Siem Reap", popularity:92, gradient:["#0f766e","#1e3a8a"], image:"images/community-event.png", gallery:[],
+      description:"An open-air night of live indie music on the riverside. Open lawn, food market, and a priority viewing zone for front stage guests.",
+      tickets:[
+        { id:"lawn", name:"General Lawn Pass", price:18, left:140, note:"Open lawn & food market access" },
+        { id:"front", name:"Front Stage Pass", price:35, left:45, note:"Priority viewing zone + 1 welcome drink" } ] },
+    { id:3, title:"Mekong Founders & Product Summit", category:"Conferences", organizer:"Mekong Digital Lab", date:"2027-02-06", time:"8:30 AM", venue:"Factory Phnom Penh Creative Lounge", city:"Phnom Penh", popularity:85, gradient:["#be185d","#4c1d95"], image:"images/conference-expo.png", gallery:[],
+      description:"Founders, product leads, and investors share what it takes to build and grow products in the region, with panels and small-group sessions.",
+      tickets:[
+        { id:"gen", name:"General Admission", price:22, left:200, note:"All sessions and lunch" },
+        { id:"inv", name:"Founder + Investor Mixer", price:50, left:40, note:"All sessions plus the evening investor mixer" } ] },
+    { id:4, title:"Digital Product & UX Design Workshop", category:"Workshops", organizer:"Khmer Digital Lab", date:"2026-11-07", time:"1:30 PM", venue:"RUPP Innovation Hub", city:"Phnom Penh", popularity:78, gradient:["#b45309","#1f2937"], image:"images/ux-workshop.png", gallery:[],
+      description:"A hands-on workshop covering user research, wireframing, and prototyping. Bring a laptop and leave with a clickable prototype.",
+      tickets:[ { id:"ws", name:"Workshop Seat", price:12, left:35, note:"Materials and certificate included" } ] },
+    { id:5, title:"University Career & Scholarship Fair", category:"Education", organizer:"Battambang Campus", date:"2027-01-10", time:"9:00 AM", venue:"Regional Campus Hall", city:"Battambang", popularity:74, gradient:["#1d4ed8","#0ea5e9"], image:"images/career-fair.png", gallery:[],
+      description:"Meet universities, employers, and scholarship providers in one place. Free entry for students and job seekers.",
+      tickets:[ { id:"free", name:"Free Entry", price:0, left:500, note:"Open to all students and job seekers" } ] },
+    { id:6, title:"Siem Reap Creative & Startup Mixer", category:"Networking", organizer:"Angkor Makers", date:"2027-02-19", time:"6:00 PM", venue:"", city:"Siem Reap", popularity:70, gradient:["#475569","#1e1b4b"], image:"images/startup-mixer.png", gallery:[],
+      description:"An evening for designers, developers, and founders in Siem Reap to meet, share projects, and find collaborators.",
+      tickets:[ { id:"mix", name:"Mixer Ticket", price:8, left:80, note:"Includes one drink and snacks" } ] },
+    { id:7, title:"Kampot Food & Pepper Festival", category:"Food", organizer:"Kampot Tourism Board", date:"2027-03-06", time:"10:00 AM", venue:"Riverside Park", city:"Kampot", popularity:66, gradient:["#15803d","#facc15"], image:"images/community-event.png", gallery:[],
+      description:"Taste local dishes built around Kampot pepper, meet producers, and join cooking demos along the river.",
+      tickets:[
+        { id:"entry", name:"Festival Entry", price:5, left:400, note:"Entry and tasting map" },
+        { id:"taste", name:"Tasting Pass", price:20, left:100, note:"Entry plus 8 tasting tokens" } ] },
+    { id:8, title:"Phnom Penh Startup Pitch Night", category:"Technology", organizer:"Founders Cambodia", date:"2027-03-20", time:"6:30 PM", venue:"Mekong Hub", city:"Phnom Penh", popularity:60, gradient:["#6d28d9","#db2777"], image:"images/startup-mixer.png", gallery:[],
+      description:"Ten early-stage startups pitch to a panel of investors and mentors. Watch live and vote for the audience favorite.",
+      tickets:[
+        { id:"watch", name:"Audience (Free)", price:0, left:120, note:"Standing room and audience vote" },
+        { id:"seat", name:"Reserved Seat", price:10, left:50, note:"Reserved seating near the stage" } ] }
+  ];
+
+  events.forEach(e => {
+    const prices = e.tickets.map(t => t.price);
+    e.min = Math.min(...prices);
+    e.max = Math.max(...prices);
+  });
+
+  /* ---------- HELPERS ---------- */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const money = n => "$" + n.toFixed(2);
+  const fmtDate = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" });
+  const fmtPrice = e => e.max === 0 ? "Free" : e.min === e.max ? `$${e.min}` : `$${e.min} – $${e.max}`;
+  const grad = g => `linear-gradient(135deg,${g[0]},${g[1]})`;
+  const whereOf = e => [e.venue, e.city].filter(Boolean).join(", ");
+  const findEvent = id => events.find(e => e.id === Number(id));
+
+  // Picture shown at the top of the booking form (uses the event's photo, or its color if the photo is missing)
+  const coverHTML = (e, small) => `
+    <div class="bk-cover ${small ? "bk-cover-small" : ""}" style="background:${grad(e.gradient)}">
+      ${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" onerror="this.remove()">` : ""}
+      <span class="bk-cover-chip">${esc(e.category)}</span>
+    </div>`;
+
+  /* ---------- ROUTING (#/ = explore page, #/bookings = explore page scrolled to My Bookings, #/event/2 = detail) ---------- */
+  function setActiveNav(path) {
+    document.querySelectorAll(".nav a").forEach(a => {
+      const on = a.getAttribute("href") === path;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  function route(keepScroll) {
+    const m = location.hash.match(/^#\/event\/(\d+)/);
+    $("view-list").hidden = true;
+    $("view-detail").hidden = true;
+
+    if (m) {
+      $("view-detail").hidden = false;
+      renderDetail(findEvent(m[1]));
+      setActiveNav("#/");
+    } else {
+      const toBookings = location.hash === "#/bookings";
+      $("view-list").hidden = false;
+      document.title = toBookings ? "Bookvent - My Bookings" : "Bookvent - Explore Events";
+      renderList();
+      renderBookings();
+      setActiveNav(toBookings ? "#/bookings" : "#/");
+      if (toBookings && keepScroll !== true) { $("view-bookings").scrollIntoView(); return; }
+    }
+    if (keepScroll !== true) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", () => route());
+
+  /* =====================================================
+     EXPLORE EVENTS
+  ===================================================== */
+  const listState = { page: 1 };
+
+  function fillSelect(el, allLabel, values) {
+    el.innerHTML = `<option value="">${allLabel}</option>` + values.map(v => `<option>${esc(v)}</option>`).join("");
+  }
+  fillSelect($("ev-category"), "All Categories", [...new Set(events.map(e => e.category))].sort());
+  fillSelect($("ev-location"), "All Locations", [...new Set(events.map(e => e.city))].sort());
+
+  function getFiltered() {
+    const q = $("ev-search").value.trim().toLowerCase();
+    const cat = $("ev-category").value, loc = $("ev-location").value, date = $("ev-date").value;
+    const maxPrice = +$("ev-price").value, freeOnly = $("ev-free").checked;
+
+    const list = events.filter(e =>
+      (!q || `${e.title} ${e.organizer} ${e.category} ${e.venue} ${e.city}`.toLowerCase().includes(q)) &&
+      (!cat || e.category === cat) &&
+      (!loc || e.city === loc) &&
+      (!date || e.date >= date) &&
+      e.min <= maxPrice &&
+      (!freeOnly || e.min === 0)
+    );
+    const sorters = {
+      popular: (a, b) => b.popularity - a.popularity,
+      date:    (a, b) => a.date.localeCompare(b.date),
+      low:     (a, b) => a.min - b.min,
+      high:    (a, b) => b.max - a.max
+    };
+    return list.sort(sorters[$("ev-sort").value]);
+  }
+
+  function cardHTML(e) {
+    const soldOut = e.tickets.every(t => t.left <= 0);
+    const mine = loadBookings().filter(b => b.eventId === e.id && !isCancelled(b)).reduce((n, b) => n + b.qty, 0);
+    return `
+      <article class="ev-card">
+        <div class="ev-thumb" style="background:${grad(e.gradient)}">
+          ${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" onerror="this.remove()">` : ""}
+          <span class="ev-chip">${esc(e.category)}</span>
+          ${mine ? `<span class="ev-booked">Booked · ${mine} ticket${mine === 1 ? "" : "s"}</span>` : ""}
+        </div>
+        <div class="ev-body">
+          <div class="ev-meta"><span>${esc(e.organizer)}</span><b>Verified</b></div>
+          <h3 class="ev-title">${esc(e.title)}</h3>
+          <p class="ev-info">${fmtDate(e.date)} · ${esc(whereOf(e))}</p>
+          <div class="ev-foot">
+            <div><div class="ev-from">Starting at</div><div class="ev-amount">${fmtPrice(e)}</div></div>
+            <div class="ev-btns">
+              <button class="ev-book" type="button" data-book="${e.id}" ${soldOut ? "disabled" : ""}>${soldOut ? "Sold out" : "Book"}</button>
+              <button class="ev-details" type="button" data-details="${e.id}">Details</button>
+            </div>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function renderList() {
+    const list = getFiltered();
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    listState.page = Math.min(listState.page, pages);
+    const slice = list.slice((listState.page - 1) * PAGE_SIZE, listState.page * PAGE_SIZE);
+
+    $("ev-count").textContent = `Showing ${list.length} event${list.length === 1 ? "" : "s"} across Cambodia`;
+    const activeN = loadBookings().filter(b => !isCancelled(b)).length;
+    $("ev-mybk").hidden = !activeN;
+    $("ev-mybk").textContent = `View my bookings (${activeN})`;
+    $("ev-priceLabel").textContent = `Max Price: $${$("ev-price").value}`;
+    $("ev-grid").innerHTML = slice.length ? slice.map(cardHTML).join("") : `<div class="ev-empty">No events match your filters. Try resetting them.</div>`;
+    $("ev-pageInfo").textContent = `Page ${listState.page} of ${pages}`;
+    $("ev-prev").disabled = listState.page <= 1;
+    $("ev-next").disabled = listState.page >= pages;
+  }
+
+  ["ev-search","ev-sort","ev-category","ev-location","ev-date","ev-price","ev-free"].forEach(id => {
+    $(id).addEventListener(id === "ev-search" || id === "ev-price" ? "input" : "change", () => { listState.page = 1; renderList(); });
+  });
+  $("ev-reset").addEventListener("click", () => {
+    $("ev-search").value = ""; $("ev-sort").value = "popular"; $("ev-category").value = ""; $("ev-location").value = "";
+    $("ev-date").value = ""; $("ev-price").value = 100; $("ev-free").checked = false;
+    listState.page = 1; renderList();
+  });
+  $("ev-mybk").addEventListener("click", () => $("view-bookings").scrollIntoView({ behavior: "smooth" }));
+  $("ev-prev").addEventListener("click", () => { listState.page--; renderList(); });
+  $("ev-next").addEventListener("click", () => { listState.page++; renderList(); });
+
+  $("ev-grid").addEventListener("click", ev => {
+    const book = ev.target.closest("[data-book]"), det = ev.target.closest("[data-details]");
+    const card = ev.target.closest(".ev-card");
+    if (book) openBooking(findEvent(book.dataset.book));
+    else if (det) location.hash = `#/event/${det.dataset.details}`;
+    else if (card) { const d = card.querySelector("[data-details]"); if (d) location.hash = `#/event/${d.dataset.details}`; }
+  });
+
+  /* =====================================================
+     EVENT DETAIL
+  ===================================================== */
+  function renderDetail(ev) {
+    const root = $("view-detail");
+
+    if (!ev) {
+      root.innerHTML = `<div class="dt-missing"><p>We could not find this event.</p><p style="margin-top:8px"><a href="#/">Back to Explore Events</a></p></div>`;
+      return;
+    }
+    document.title = `${ev.title} | Bookvent`;
+
+    // Use the event's own gallery photos first. If missing, fill with photos from other events,
+    // starting at a different spot for each event so the pictures vary.
+    const pool = [...new Set(events.map(x => x.image).filter(Boolean))].filter(src => src !== ev.image);
+    const extra = ev.gallery.filter(Boolean);
+    for (let i = 0; extra.length < 2 && i < pool.length; i++) {
+      const src = pool[(ev.id + i) % pool.length];
+      if (!extra.includes(src)) extra.push(src);
+    }
+    const slides = [
+      { gradient: ev.gradient, image: ev.image },
+      { gradient: altGradients[0], image: extra[0] },
+      { gradient: altGradients[1], image: extra[1] }
+    ];
+    const state = { slide: 0, ticket: (ev.tickets.find(t => t.left > 0) || {}).id || null, qty: 1, liked: false };
+
+    root.innerHTML = `
+      <nav class="dt-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> / <a href="#/">Explore Events</a> / <span>${esc(ev.title)}</span>
+      </nav>
+      <div class="dt-layout">
+        <section class="dt-panel">
+          <div class="dt-hero" id="dt-hero"></div>
+          <div class="dt-thumbs" id="dt-thumbs"></div>
+          <div class="dt-info">
+            <span class="dt-chip">${esc(ev.category)}</span>
+            <h1 class="dt-title">${esc(ev.title)}</h1>
+            <p class="dt-org">${esc(ev.organizer)} · Verified organizer</p>
+            <p class="dt-desc">${esc(ev.description)}</p>
+            <div class="dt-facts">
+              <div class="dt-fact"><small>Date</small><strong>${fmtDate(ev.date)} · ${esc(ev.time)}</strong></div>
+              <div class="dt-fact"><small>Venue</small><strong>${esc(whereOf(ev))}</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="dt-panel tk" aria-label="Tickets">
+          <div class="tk-head">
+            <h2>Select Ticket Type</h2>
+            <button class="tk-heart" id="tk-heart" type="button" aria-pressed="false" aria-label="Save event">&#9829;</button>
+          </div>
+          <div class="tk-list" id="tk-list" role="radiogroup" aria-label="Ticket type"></div>
+          <label class="tk-qty">Quantity <select id="tk-qty"></select></label>
+          <div class="tk-sum">
+            <div><span id="sum-label">Subtotal (1x)</span><span id="sum-sub">$0.00</span></div>
+            <div><span>Platform Fee (5%)</span><span id="sum-fee">$0.00</span></div>
+            <div class="total"><span>Total</span><span id="sum-total">$0.00</span></div>
+          </div>
+          <button class="tk-book" id="tk-book" type="button">Book Now</button>
+        </aside>
+      </div>`;
+
+    function drawGallery() {
+      const s = slides[state.slide];
+      $("dt-hero").style.background = grad(s.gradient);
+      $("dt-hero").innerHTML = s.image ? `<img src="${esc(s.image)}" alt="${esc(ev.title)}" onerror="this.remove()">` : "";
+      $("dt-thumbs").innerHTML = slides.map((sl, i) => `
+        <button class="dt-thumb ${i === state.slide ? "active" : ""}" type="button" data-slide="${i}" style="background:${grad(sl.gradient)}" aria-label="Show picture ${i + 1}">
+          ${sl.image ? `<img src="${esc(sl.image)}" alt="" onerror="this.remove()">` : ""}
+        </button>`).join("");
+    }
+
+    function drawTickets() {
+      $("tk-list").innerHTML = ev.tickets.map(t => {
+        const sold = t.left <= 0, sel = t.id === state.ticket;
+        return `
+          <label class="tk-opt ${sel ? "selected" : ""} ${sold ? "soldout" : ""}">
+            <input type="radio" name="ticket" value="${t.id}" ${sel ? "checked" : ""} ${sold ? "disabled" : ""}>
+            <div class="tk-row">
+              <span><span class="dot">${sel ? "&#9679;" : "&#9675;"}</span> ${esc(t.name)}</span>
+              <span>${t.price === 0 ? "Free" : "$" + t.price}</span>
+            </div>
+            <p class="tk-sub">${sold ? "Sold out" : t.left + " tickets remaining · " + esc(t.note)}</p>
+          </label>`;
+      }).join("");
+    }
+
+    function drawQty() {
+      const t = ev.tickets.find(x => x.id === state.ticket);
+      const max = t ? Math.min(10, t.left) : 0;
+      state.qty = Math.min(state.qty, Math.max(max, 1));
+      $("tk-qty").innerHTML = Array.from({ length: max }, (_, i) =>
+        `<option value="${i + 1}" ${i + 1 === state.qty ? "selected" : ""}>${i + 1} Ticket${i ? "s" : ""}</option>`).join("");
+      $("tk-qty").disabled = !max;
+    }
+
+    function drawTotals() {
+      const t = ev.tickets.find(x => x.id === state.ticket);
+      const sub = t ? t.price * state.qty : 0, fee = sub * FEE_RATE;
+      $("sum-label").textContent = `Subtotal (${state.qty}x)`;
+      $("sum-sub").textContent = money(sub);
+      $("sum-fee").textContent = money(fee);
+      $("sum-total").textContent = money(sub + fee);
+      $("tk-book").disabled = !t;
+    }
+
+    $("dt-thumbs").addEventListener("click", e => {
+      const b = e.target.closest("[data-slide]");
+      if (b) { state.slide = +b.dataset.slide; drawGallery(); }
+    });
+    $("tk-list").addEventListener("change", e => {
+      if (e.target.name === "ticket") { state.ticket = e.target.value; drawTickets(); drawQty(); drawTotals(); }
+    });
+    $("tk-qty").addEventListener("change", e => { state.qty = +e.target.value; drawTotals(); });
+    $("tk-heart").addEventListener("click", e => {
+      state.liked = !state.liked;
+      e.currentTarget.setAttribute("aria-pressed", String(state.liked));
+    });
+    $("tk-book").addEventListener("click", () => openBooking(ev, state.ticket, state.qty));
+
+    drawGallery(); drawTickets(); drawQty(); drawTotals();
+  }
+
+  /* =====================================================
+     BOOKING FORM
+  ===================================================== */
+  const dlg = $("bk-dialog");
+
+  function saveBooking(b) {
+    try {
+      const all = JSON.parse(localStorage.getItem("bookvent_bookings") || "[]");
+      all.push(b);
+      localStorage.setItem("bookvent_bookings", JSON.stringify(all));
+    } catch (err) { /* storage not available, ignore */ }
+  }
+
+  function makeCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let s = "BV-";
+    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  function openBooking(ev, ticketId, qty) {
+    const firstOpen = ev.tickets.find(t => t.left > 0);
+    if (!firstOpen) return;
+
+    const form = {
+      ticket: ticketId && ev.tickets.some(t => t.id === ticketId && t.left > 0) ? ticketId : firstOpen.id,
+      qty: qty || 1
+    };
+
+    dlg.innerHTML = `
+      <div class="bk-inner">
+        ${coverHTML(ev, false)}
+        <div class="bk-head">
+          <div>
+            <h2 id="bk-title">Book your tickets</h2>
+            <p>${esc(ev.title)}<br>${fmtDate(ev.date)} · ${esc(ev.time)} · ${esc(whereOf(ev))}</p>
+          </div>
+          <button class="bk-close" type="button" id="bk-x" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="bk-form">
+          <div class="bk-grid">
+            <label class="bk-f full">Full name
+              <input name="name" type="text" required minlength="2" autocomplete="name" placeholder="Sok Dara">
+            </label>
+            <label class="bk-f">Email
+              <input name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+            </label>
+            <label class="bk-f">Phone number
+              <input name="phone" type="tel" required pattern="[0-9+ \\(\\)\\-]{8,16}" autocomplete="tel" placeholder="012 345 678" title="Enter a valid phone number">
+            </label>
+            <label class="bk-f full">Ticket type
+              <select name="ticket" id="bk-ticket">
+                ${ev.tickets.map(t => `<option value="${t.id}" ${t.left <= 0 ? "disabled" : ""} ${t.id === form.ticket ? "selected" : ""}>${esc(t.name)} · ${t.price === 0 ? "Free" : "$" + t.price}${t.left <= 0 ? " (sold out)" : ""}</option>`).join("")}
+              </select>
+            </label>
+            <label class="bk-f">Quantity
+              <select name="qty" id="bk-qty"></select>
+            </label>
+            <label class="bk-f" id="bk-pay-wrap">Payment method
+              <select name="pay" id="bk-pay">
+                <option>ABA Pay</option>
+                <option>Wing</option>
+                <option>Credit / Debit Card</option>
+                <option>Pay at the venue</option>
+              </select>
+            </label>
+            <label class="bk-terms full">
+              <input type="checkbox" name="terms" required>
+              <span>I agree to the Terms &amp; Conditions and understand that tickets are non-transferable.</span>
+            </label>
+          </div>
+
+          <div class="bk-sum">
+            <div><span id="bk-line">Subtotal</span><span id="bk-sub">$0.00</span></div>
+            <div><span>Platform Fee (5%)</span><span id="bk-fee">$0.00</span></div>
+            <div class="total"><span>Total</span><span id="bk-total">$0.00</span></div>
+          </div>
+
+          <div class="bk-actions">
+            <button class="bk-cancel" type="button" id="bk-cancel">Cancel</button>
+            <button class="bk-submit" type="submit">Confirm Booking</button>
+          </div>
+        </form>
+      </div>`;
+
+    const formEl = $("bk-form");
+    const ticketEl = $("bk-ticket"), qtyEl = $("bk-qty");
+
+    function currentTicket() { return ev.tickets.find(t => t.id === ticketEl.value); }
+
+    function fillQty() {
+      const t = currentTicket();
+      const max = Math.min(10, t.left);
+      form.qty = Math.min(form.qty, max);
+      qtyEl.innerHTML = Array.from({ length: max }, (_, i) =>
+        `<option value="${i + 1}" ${i + 1 === form.qty ? "selected" : ""}>${i + 1} Ticket${i ? "s" : ""}</option>`).join("");
+    }
+
+    function totals() {
+      const t = currentTicket(), q = +qtyEl.value;
+      const sub = t.price * q, fee = sub * FEE_RATE;
+      $("bk-line").textContent = `${t.name} (${q}x)`;
+      $("bk-sub").textContent = money(sub);
+      $("bk-fee").textContent = money(fee);
+      $("bk-total").textContent = money(sub + fee);
+      $("bk-pay-wrap").hidden = sub === 0;     // no payment needed for free tickets
+      return { t, q, sub, fee, total: sub + fee };
+    }
+
+    fillQty(); totals();
+    ticketEl.addEventListener("change", () => { fillQty(); totals(); });
+    qtyEl.addEventListener("change", () => { form.qty = +qtyEl.value; totals(); });
+
+    const close = () => dlg.close();
+    $("bk-x").addEventListener("click", close);
+    $("bk-cancel").addEventListener("click", close);
+
+    formEl.addEventListener("submit", e => {
+      e.preventDefault();
+      const { t, q, sub, fee, total } = totals();
+      const data = new FormData(formEl);
+
+      const booking = {
+        code: makeCode(),
+        eventId: ev.id, eventTitle: ev.title,
+        ticketId: t.id, ticketName: t.name, qty: q,
+        name: data.get("name").trim(), email: data.get("email").trim(), phone: data.get("phone").trim(),
+        payment: sub === 0 ? "Free" : data.get("pay"),
+        subtotal: sub, fee, total,
+        createdAt: new Date().toISOString()
+      };
+
+      // TODO: send the booking to your server, for example:
+      // fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(booking) });
+
+      t.left -= q;          // update remaining tickets on this page
+      saveBooking(booking);
+      showSuccess(ev, booking);
+    });
+
+    dlg.showModal();
+  }
+
+  const fmtStamp = iso => new Date(iso).toLocaleString("en-GB", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+
+  function loadBookings() {
+    try { return JSON.parse(localStorage.getItem("bookvent_bookings") || "[]"); }
+    catch (err) { return []; }
+  }
+
+  // Receipt rows, shared by the on-screen receipt and the downloaded image
+  function receiptRows(ev, b) {
+    return [
+      ["Event", b.eventTitle],
+      ["Date", `${fmtDate(ev.date)} · ${ev.time}`],
+      ["Venue", whereOf(ev)],
+      ["Name", b.name],
+      ["Email", b.email],
+      ["Phone", b.phone],
+      ["Tickets", `${b.qty} × ${b.ticketName}`],
+      ["Subtotal", money(b.subtotal)],
+      ["Platform fee (5%)", money(b.fee)],
+      ["Payment", b.payment],
+      ["Total", money(b.total)],
+      ["Booked on", fmtStamp(b.createdAt)],
+      b.updatedAt ? ["Last edited", fmtStamp(b.updatedAt)] : null
+    ].filter(Boolean);
+  }
+
+  function receiptHTML(ev, b) {
+    return `<div class="bk-receipt">${receiptRows(ev, b).map(([k, v]) =>
+      `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>`;
+  }
+
+  // Draw the receipt on a canvas and save it as a PNG image
+  function downloadReceipt(b) {
+    const ev = findEvent(b.eventId);
+    if (!ev) return;
+    const rows = receiptRows(ev, b);
+    const SC = 2, W = 760, PAD = 40, ROW = 38;
+    const headH = 120, codeH = 110, footH = 70;
+    const H = headH + codeH + rows.length * ROW + footH + 30;
+    const font = "Inter, 'Segoe UI', Arial, sans-serif";
+
+    const cv = document.createElement("canvas");
+    cv.width = W * SC; cv.height = H * SC;
+    const c = cv.getContext("2d");
+    c.scale(SC, SC);
+
+    const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+    const fit = (text, maxW) => {            // shorten text with ... if it is too wide
+      if (c.measureText(text).width <= maxW) return text;
+      while (text.length > 1 && c.measureText(text + "…").width > maxW) text = text.slice(0, -1);
+      return text + "…";
+    };
+
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H);
+
+    // header
+    const g = c.createLinearGradient(0, 0, W, headH);
+    g.addColorStop(0, ev.gradient[0]); g.addColorStop(1, ev.gradient[1]);
+    c.fillStyle = g; c.fillRect(0, 0, W, headH);
+    c.fillStyle = "#ffffff"; c.textBaseline = "alphabetic"; c.textAlign = "left";
+    c.font = `700 30px ${font}`; c.fillText("Bookvent", PAD, 56);
+    c.font = `500 15px ${font}`; c.globalAlpha = .85; c.fillText("BOOKING RECEIPT", PAD, 84); c.globalAlpha = 1;
+
+    // booking code
+    c.textAlign = "center";
+    c.fillStyle = "#5b6078"; c.font = `500 14px ${font}`;
+    c.fillText("Show this code at the entrance", W / 2, headH + 36);
+    c.font = `700 28px ${font}`;
+    const cw = c.measureText(b.code).width + 60;
+    c.fillStyle = "#eceefe"; rr((W - cw) / 2, headH + 50, cw, 46, 12); c.fill();
+    c.fillStyle = "#37319f"; c.fillText(b.code, W / 2, headH + 82);
+
+    // rows
+    let y = headH + codeH;
+    c.strokeStyle = "#e5e7ee"; c.lineWidth = 1;
+    rows.forEach(([k, v], i) => {
+      const last = i === rows.length - 1 || k === "Total";
+      const isTotal = k === "Total";
+      if (isTotal) { c.fillStyle = "#f4f6fb"; c.fillRect(PAD - 12, y + 2, W - PAD * 2 + 24, ROW - 4); }
+      c.textAlign = "left"; c.fillStyle = "#5b6078"; c.font = `500 15px ${font}`;
+      c.fillText(k, PAD, y + 25);
+      c.textAlign = "right"; c.fillStyle = "#14143a"; c.font = `${isTotal ? 700 : 600} ${isTotal ? 17 : 15}px ${font}`;
+      c.fillText(fit(v, W - PAD * 2 - 170), W - PAD, y + 25);
+      if (!isTotal && !last) { c.beginPath(); c.moveTo(PAD, y + ROW); c.lineTo(W - PAD, y + ROW); c.stroke(); }
+      y += ROW;
+    });
+
+    // footer
+    c.textAlign = "center"; c.fillStyle = "#9aa0b8"; c.font = `400 13px ${font}`;
+    c.fillText("Thank you for booking with Bookvent. Tickets are non-transferable.", W / 2, H - 28);
+
+    cv.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `Bookvent-receipt-${b.code}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
+  }
+
+  function showSuccess(ev, b) {
+    dlg.innerHTML = `
+      <div class="bk-inner">
+        ${coverHTML(ev, true)}
+        <div class="bk-done">
+          <div class="bk-check" aria-hidden="true">&#10003;</div>
+          <h2 id="bk-title">Booking confirmed</h2>
+          <p>Thank you, ${esc(b.name)}. Show this code at the entrance.</p>
+          <div class="bk-code">${b.code}</div>
+          ${receiptHTML(ev, b)}
+          <div class="bk-actions">
+            <button class="bk-cancel" type="button" id="bk-more">Explore more events</button>
+            <button class="bk-submit" type="button" id="bk-done">Done</button>
+          </div>
+          <p class="bk-note"><button class="bk-link" type="button" id="bk-mine">View all my bookings</button> &nbsp;·&nbsp; <button class="bk-link" type="button" id="bk-download">Download receipt</button> &nbsp;·&nbsp; <button class="bk-link" type="button" id="bk-print">Print receipt</button></p>
+        </div>
+      </div>`;
+    $("bk-done").addEventListener("click", () => dlg.close());
+    $("bk-more").addEventListener("click", () => { dlg.close(); location.hash = "#/"; });
+    $("bk-mine").addEventListener("click", () => {
+      dlg.close();
+      if (location.hash === "#/bookings") { $("view-bookings").scrollIntoView({ behavior: "smooth" }); }
+      else location.hash = "#/bookings";
+    });
+    $("bk-download").addEventListener("click", () => downloadReceipt(b));
+    $("bk-print").addEventListener("click", () => window.print());
+  }
+
+  /* ---------- cancel rules ---------- */
+  const isCancelled = b => b.status === "cancelled";
+  const cancelLeftMs = b => new Date(b.createdAt).getTime() + CANCEL_WINDOW_MS - Date.now();
+  const canCancel = b => !isCancelled(b) && cancelLeftMs(b) > 0;
+  const fmtLeft = ms => {
+    const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60);
+    return h ? `${h}h ${m % 60}m` : `${m}m`;
+  };
+  const ticketOf = b => { const ev = findEvent(b.eventId); return ev && ev.tickets.find(x => x.id === b.ticketId); };
+
+  function saveBookings(all) {
+    try { localStorage.setItem("bookvent_bookings", JSON.stringify(all)); } catch (err) { /* ignore */ }
+  }
+
+  function showNotice(ev, title, text) {
+    dlg.innerHTML = `
+      <div class="bk-inner">
+        ${coverHTML(ev, true)}
+        <div class="bk-done">
+          <h2 id="bk-title">${esc(title)}</h2>
+          <p>${text}</p>
+          <div class="bk-actions"><button class="bk-submit" type="button" id="bk-done">Done</button></div>
+        </div>
+      </div>`;
+    $("bk-done").addEventListener("click", () => dlg.close());
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function showCancelConfirm(b) {
+    const ev = findEvent(b.eventId);
+    if (!ev) return;
+    if (!canCancel(b)) {
+      showNotice(ev, "Cancellation closed", `Bookings can only be cancelled within ${CANCEL_HOURS} hours after booking.`);
+      return;
+    }
+    dlg.innerHTML = `
+      <div class="bk-inner">
+        ${coverHTML(ev, true)}
+        <div class="bk-done">
+          <h2 id="bk-title">Cancel this booking?</h2>
+          <p>${esc(b.eventTitle)}<br>${b.qty} × ${esc(b.ticketName)} · ${money(b.total)}</p>
+          <p>Your tickets will be released and code ${esc(b.code)} will stop working. You can cancel for ${fmtLeft(cancelLeftMs(b))} more.</p>
+          <div class="bk-actions">
+            <button class="bk-cancel" type="button" id="bk-keep">Keep booking</button>
+            <button class="bk-danger" type="button" id="bk-yes">Yes, cancel</button>
+          </div>
+        </div>
+      </div>`;
+    $("bk-keep").addEventListener("click", () => dlg.close());
+    $("bk-yes").addEventListener("click", () => doCancel(b.code));
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function doCancel(code) {
+    const all = loadBookings();
+    const i = all.findIndex(x => x.code === code);
+    if (i < 0) { dlg.close(); return; }
+    const b = all[i], ev = findEvent(b.eventId);
+    if (!canCancel(b)) {                        // re-check at the moment of clicking
+      showNotice(ev, "Cancellation closed", `Bookings can only be cancelled within ${CANCEL_HOURS} hours after booking.`);
+      return;
+    }
+    b.status = "cancelled";
+    b.cancelledAt = new Date().toISOString();
+    saveBookings(all);
+    const t = ticketOf(b);
+    if (t) t.left += b.qty;                     // give the tickets back
+    showNotice(ev, "Booking cancelled", `Your booking ${esc(b.code)} was cancelled and the tickets were released.`);
+  }
+
+  function removeBooking(code) {
+    if (!confirm("Remove this cancelled booking from your list?")) return;
+    saveBookings(loadBookings().filter(x => x.code !== code));
+    renderBookings();
+  }
+
+  // Open the receipt of a booking that was made earlier
+  function showReceipt(b) {
+    const ev = findEvent(b.eventId);
+    if (!ev) return;
+    const cancelled = isCancelled(b);
+    const left = cancelLeftMs(b);
+    const editBtn = `<button class="bk-link" type="button" id="bk-edit-this">Edit booking</button>`;
+    const note = cancelled ? ""
+      : left > 0 ? `<p class="bk-note">${editBtn} · <button class="bk-link bk-danger-link" type="button" id="bk-cancel-this">Cancel this booking</button> · free for ${fmtLeft(left)} more</p>`
+                 : `<p class="bk-note">${editBtn} · Cancellation is only possible within ${CANCEL_HOURS} hours after booking.</p>`;
+    dlg.innerHTML = `
+      <div class="bk-inner">
+        ${coverHTML(ev, true)}
+        <div class="bk-done">
+          <h2 id="bk-title">${cancelled ? "Booking cancelled" : "Booking receipt"}</h2>
+          <p>${cancelled ? "Cancelled on " + fmtStamp(b.cancelledAt) + ". This code is no longer valid." : "Show this code at the entrance."}</p>
+          <div class="bk-code ${cancelled ? "is-cancelled" : ""}">${esc(b.code)}</div>
+          ${receiptHTML(ev, b)}
+          <div class="bk-actions">
+            ${cancelled ? "" : `<button class="bk-cancel" type="button" id="bk-download">Download</button>
+            <button class="bk-cancel" type="button" id="bk-print">Print</button>`}
+            <button class="bk-submit" type="button" id="bk-done">Close</button>
+          </div>
+          ${note}
+        </div>
+      </div>`;
+    $("bk-done").addEventListener("click", () => dlg.close());
+    if (!cancelled) {
+      $("bk-download").addEventListener("click", () => downloadReceipt(b));
+      $("bk-print").addEventListener("click", () => window.print());
+      const c = $("bk-cancel-this");
+      if (c) c.addEventListener("click", () => showCancelConfirm(b));
+      $("bk-edit-this").addEventListener("click", () => showEdit(b));
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+
+  // Change the details of a booking you already made
+  function showEdit(b) {
+    const ev = findEvent(b.eventId);
+    if (!ev || isCancelled(b)) return;
+    const avail = t => t.left + (t.id === b.ticketId ? b.qty : 0);   // your own tickets count as free while editing
+    const pays = ["ABA Pay", "Wing", "Credit / Debit Card", "Pay at the venue"];
+
+    dlg.innerHTML = `
+      <div class="bk-inner">
+        ${coverHTML(ev, true)}
+        <div class="bk-head">
+          <div>
+            <h2 id="bk-title">Edit booking</h2>
+            <p>${esc(b.code)} · ${esc(ev.title)}<br>${fmtDate(ev.date)} · ${esc(ev.time)} · ${esc(whereOf(ev))}</p>
+          </div>
+          <button class="bk-close" type="button" id="bk-x" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="bk-form">
+          <div class="bk-grid">
+            <label class="bk-f full">Full name
+              <input name="name" type="text" required minlength="2" autocomplete="name" value="${esc(b.name)}">
+            </label>
+            <label class="bk-f">Email
+              <input name="email" type="email" required autocomplete="email" value="${esc(b.email)}">
+            </label>
+            <label class="bk-f">Phone number
+              <input name="phone" type="tel" required pattern="[0-9+ \\(\\)\\-]{8,16}" autocomplete="tel" value="${esc(b.phone)}" title="Enter a valid phone number">
+            </label>
+            <label class="bk-f full">Ticket type
+              <select name="ticket" id="bk-ticket">
+                ${ev.tickets.map(t => `<option value="${t.id}" ${avail(t) <= 0 ? "disabled" : ""} ${t.id === b.ticketId ? "selected" : ""}>${esc(t.name)} · ${t.price === 0 ? "Free" : "$" + t.price}${avail(t) <= 0 ? " (sold out)" : ""}</option>`).join("")}
+              </select>
+            </label>
+            <label class="bk-f">Quantity
+              <select name="qty" id="bk-qty"></select>
+            </label>
+            <label class="bk-f" id="bk-pay-wrap">Payment method
+              <select name="pay" id="bk-pay">
+                ${pays.map(p => `<option ${p === b.payment ? "selected" : ""}>${p}</option>`).join("")}
+              </select>
+            </label>
+          </div>
+
+          <div class="bk-sum">
+            <div><span id="bk-line">Subtotal</span><span id="bk-sub">$0.00</span></div>
+            <div><span>Platform Fee (5%)</span><span id="bk-fee">$0.00</span></div>
+            <div class="total"><span>Total</span><span id="bk-total">$0.00</span></div>
+          </div>
+
+          <div class="bk-actions">
+            <button class="bk-cancel" type="button" id="bk-cancel">Discard changes</button>
+            <button class="bk-submit" type="submit">Save changes</button>
+          </div>
+        </form>
+      </div>`;
+
+    const formEl = $("bk-form"), ticketEl = $("bk-ticket"), qtyEl = $("bk-qty");
+    let want = b.qty;
+    const pick = () => ev.tickets.find(t => t.id === ticketEl.value);
+
+    function fillQty() {
+      const max = Math.min(10, avail(pick()));
+      want = Math.min(want, max);
+      qtyEl.innerHTML = Array.from({ length: max }, (_, i) =>
+        `<option value="${i + 1}" ${i + 1 === want ? "selected" : ""}>${i + 1} Ticket${i ? "s" : ""}</option>`).join("");
+    }
+    function totals() {
+      const t = pick(), q = +qtyEl.value;
+      const sub = t.price * q, fee = sub * FEE_RATE;
+      $("bk-line").textContent = `${t.name} (${q}x)`;
+      $("bk-sub").textContent = money(sub);
+      $("bk-fee").textContent = money(fee);
+      $("bk-total").textContent = money(sub + fee);
+      $("bk-pay-wrap").hidden = sub === 0;
+      return { t, q, sub, fee, total: sub + fee };
+    }
+    fillQty(); totals();
+    ticketEl.addEventListener("change", () => { fillQty(); totals(); });
+    qtyEl.addEventListener("change", () => { want = +qtyEl.value; totals(); });
+
+    const close = () => dlg.close();
+    $("bk-x").addEventListener("click", close);
+    $("bk-cancel").addEventListener("click", close);
+
+    formEl.addEventListener("submit", e => {
+      e.preventDefault();
+      const { t, q, sub, fee, total } = totals();
+      const d = new FormData(formEl);
+      const all = loadBookings();
+      const i = all.findIndex(x => x.code === b.code);
+      if (i < 0 || isCancelled(all[i])) { dlg.close(); return; }
+      const saved = all[i];
+
+      const oldT = ticketOf(saved);
+      if (oldT) oldT.left += saved.qty;          // give back the old tickets
+      t.left -= q;                                // take the new ones
+
+      Object.assign(saved, {
+        name: d.get("name").trim(), email: d.get("email").trim(), phone: d.get("phone").trim(),
+        ticketId: t.id, ticketName: t.name, qty: q,
+        payment: sub === 0 ? "Free" : d.get("pay"),
+        subtotal: sub, fee, total,
+        updatedAt: new Date().toISOString()
+      });
+      saveBookings(all);
+      showNotice(ev, "Booking updated", `Your changes to booking ${esc(saved.code)} are saved. You can see them in My Bookings on the Explore page.`);
+    });
+
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function renderBookings() {
+    const root = $("view-bookings");
+    const list = loadBookings().slice().reverse();     // newest first
+
+    const cards = list.map(b => {
+      const ev = findEvent(b.eventId);
+      const g = ev ? grad(ev.gradient) : grad(["#3730a3", "#7c3aed"]);
+      const cancelled = isCancelled(b), left = cancelLeftMs(b);
+      const hint = cancelled ? ""
+        : left > 0 ? `<p class="bkl-hint">Free cancellation for ${fmtLeft(left)} more</p>`
+                   : `<p class="bkl-hint muted">Cancellation closed (only within ${CANCEL_HOURS} hours of booking)</p>`;
+      const buttons = cancelled
+        ? `<button class="ev-details" type="button" data-remove="${esc(b.code)}">Remove</button>
+           <button class="ev-details" type="button" data-receipt="${esc(b.code)}" ${ev ? "" : "disabled"}>View</button>`
+        : `<button class="ev-details" type="button" data-edit="${esc(b.code)}" ${ev ? "" : "disabled"}>Edit</button>
+           ${left > 0 ? `<button class="ev-details bkl-cancel-btn" type="button" data-cancel="${esc(b.code)}">Cancel</button>` : ""}
+           <button class="ev-details" type="button" data-download="${esc(b.code)}" ${ev ? "" : "disabled"}>Download</button>
+           <button class="ev-details" type="button" data-receipt="${esc(b.code)}" ${ev ? "" : "disabled"}>View receipt</button>`;
+      return `
+        <article class="bkl-card ${cancelled ? "is-cancelled" : ""}">
+          <div class="bkl-thumb" style="background:${g}">
+            ${ev && ev.image ? `<img src="${esc(ev.image)}" alt="" onerror="this.remove()">` : ""}
+          </div>
+          <div class="bkl-main">
+            <span class="bkl-code">${esc(b.code)}</span>${cancelled ? `<span class="bkl-status">Cancelled</span>` : ""}
+            <h3 class="bkl-title">${esc(b.eventTitle)}</h3>
+            <p class="bkl-meta">${ev ? fmtDate(ev.date) + " · " + esc(ev.time) + " · " + esc(whereOf(ev)) + "<br>" : ""}${b.qty} × ${esc(b.ticketName)} · Booked ${fmtStamp(b.createdAt)}${b.updatedAt ? " · Edited " + fmtStamp(b.updatedAt) : ""}</p>
+            ${hint}
+          </div>
+          <div class="bkl-side">
+            <div class="bkl-total">${money(b.total)}</div>
+            <div class="bkl-btns">${buttons}</div>
+          </div>
+        </article>`;
+    }).join("");
+
+    root.innerHTML = `
+      <h2>My Bookings</h2>
+      <p class="ev-count">${list.length} booking${list.length === 1 ? "" : "s"} saved on this device · you can cancel a booking within ${CANCEL_HOURS} hours after booking it</p>
+      ${list.length ? `<div class="bkl-list">${cards}</div>`
+                    : `<div class="bkl-empty">You have no bookings yet.<br>Pick an event above to make your first booking.</div>`}`;
+  }
+
+  $("view-bookings").addEventListener("click", e => {
+    const q = sel => { const el = e.target.closest(sel); return el; };
+    const view = q("[data-receipt]"), dl = q("[data-download]"), cn = q("[data-cancel]"), rm = q("[data-remove]"), ed = q("[data-edit]");
+    if (rm) { removeBooking(rm.dataset.remove); return; }
+    const code = view ? view.dataset.receipt : dl ? dl.dataset.download : cn ? cn.dataset.cancel : ed ? ed.dataset.edit : null;
+    if (!code) return;
+    const b = loadBookings().find(x => x.code === code);
+    if (!b) return;
+    if (view) showReceipt(b); else if (dl) downloadReceipt(b); else if (ed) showEdit(b); else showCancelConfirm(b);
+  });
+
+  // click on the dark backdrop closes the form
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  // refresh page after closing so remaining tickets and the bookings list update (keeps your scroll position)
+  dlg.addEventListener("close", () => route(true));
+
+  /* ---------- START ---------- */
+  // remaining tickets = starting stock minus bookings that are still active
+  loadBookings().filter(b => !isCancelled(b)).forEach(b => {
+    const t = ticketOf(b);
+    if (t) t.left = Math.max(0, t.left - b.qty);
+  });
+
+  // clicking "My Bookings" while already on #/bookings does not fire hashchange, so scroll manually
+  document.addEventListener("click", e => {
+    const a = e.target.closest('.nav a[href="#/bookings"]');
+    if (a && location.hash === "#/bookings") { e.preventDefault(); $("view-bookings").scrollIntoView({ behavior: "smooth" }); }
+  });
+
+  route();
+  // keep the "cancel for ..." countdown up to date while the page is open
+  setInterval(() => { if (!$("view-list").hidden && !dlg.open) renderBookings(); }, 30000);
+})();
+</script>
+
+<!-- FOOTER -->
+<script>
+  const footerConfig = {
+    brand: {
+      name: "Bookvent",
+      text: "Cambodia's trusted event booking platform connecting attendees with verified organizers across Phnom Penh, Siem Reap, Battambang, and Sihanoukville."
+    },
+    columns: [
+      { title: "Platform", links: [
+        { label: "About Bookvent", href: "/about" },
+        { label: "Help Center", href: "/help" },
+        { label: "Contact Us", href: "/contact" }
+      ]},
+      { title: "Legal", links: [
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms & Conditions", href: "/terms" }
+      ]},
+      { title: "Connect With Us", links: [
+        { label: "Telegram", href: "https://t.me/yourpage", external: true },
+        { label: "Facebook", href: "https://facebook.com/yourpage", external: true }
+      ]}
+    ]
+  };
+
+  function renderFooter(cfg, mount) {
+    const cols = cfg.columns.map(c => `
+      <div class="footer-col">
+        <h4>${c.title}</h4>
+        <ul>
+          ${c.links.map(l => `<li><a href="${l.href}" ${l.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>${l.label}</a></li>`).join("")}
+        </ul>
+      </div>`).join("");
+
+    mount.innerHTML = `
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <h3>${cfg.brand.name}</h3>
+            <p>${cfg.brand.text}</p>
+          </div>
+          ${cols}
+        </div>
+      </footer>`;
+  }
+  renderFooter(footerConfig, document.getElementById("footer-root"));
+</script>
+</body>
+</html>
